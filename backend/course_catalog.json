@@ -1,0 +1,1245 @@
+{
+  "checked_on": "2026-12-02",
+  "notes": [
+    "Snapshot rujukan, bukan daftar kelas yang sedang dibuka di SCELE.",
+    "Sumber menampilkan kode CSCE6042780, CSEA604031 dan UIGE600006; perlu verifikasi admin sebelum penggunaan resmi.",
+    "SKS beberapa mata kuliah berbeda antarprogram; dipertahankan sesuai sumber.",
+    "KKI mencakup 25 mata kuliah UI; semester 6–8 di universitas mitra tidak dirinci sumber."
+  ],
+  "programs": [
+    {
+      "id": "CS",
+      "name": "Ilmu Komputer",
+      "source_url": "https://course.csui.dev/?prodi=CS",
+      "courses": [
+        {
+          "code": "CSGE601020",
+          "name": "Dasar-Dasar Pemrograman 1",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE601012",
+          "name": "Kalkulus 1",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "UIGE600004",
+          "name": "Mata Kuliah Pengembangan Kepribadian (MPK) Agama",
+          "credits": 2,
+          "elective": false
+        },
+        {
+          "code": "UIGE600003",
+          "name": "Mata Kuliah Pengembangan Kepribadian (MPK) Bahasa Inggris",
+          "credits": 2,
+          "elective": false
+        },
+        {
+          "code": "CSGE601010",
+          "name": "Matematika Diskret 1",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSCM601150",
+          "name": "Pengantar Sistem Digital",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE601021",
+          "name": "Dasar-Dasar Pemrograman 2",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM601213",
+          "name": "Kalkulus 2",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "UIGE600007",
+          "name": "Mata Kuliah Pengembangan Kepribadian (MPK) Terintegrasi",
+          "credits": 6,
+          "elective": false
+        },
+        {
+          "code": "CSGE601011",
+          "name": "Matematika Diskret 2",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSCM601252",
+          "name": "Pengantar Organisasi Komputer",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE602012",
+          "name": "Aljabar Linier",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE602022",
+          "name": "Pemrograman Berbasis Platform",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM602055",
+          "name": "Sistem Operasi",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM602013",
+          "name": "Statistika dan Probabilitas",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE602040",
+          "name": "Struktur Data dan Algoritma",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE602070",
+          "name": "Basis Data",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM602223",
+          "name": "Pemrograman Lanjut",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE602023",
+          "name": "Pengantar Keamanan Perangkat Lunak",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE602024",
+          "name": "Sistem Interaksi",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSCM602241",
+          "name": "Teori Bahasa & Automata",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM603117",
+          "name": "Analisis Numerik",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSCM603142",
+          "name": "Desain dan Analisis Algoritma",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM603154",
+          "name": "Jaringan Komputer",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE603130",
+          "name": "Kecerdasan Artifisial dan Sains Data Dasar",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM603125",
+          "name": "Rekayasa Perangkat Lunak",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE603091",
+          "name": "Metodologi Penelitian dan Penulisan Ilmiah",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSCM603228",
+          "name": "Proyek Perangkat Lunak",
+          "credits": 6,
+          "elective": false
+        },
+        {
+          "code": "CSGE604097",
+          "name": "Kerja Praktik",
+          "credits": 6,
+          "elective": false
+        },
+        {
+          "code": "CSGE614093",
+          "name": "Komputer & Masyarakat",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE604099",
+          "name": "Tugas Akhir Individu",
+          "credits": 6,
+          "elective": false
+        },
+        {
+          "code": "CSGE604098",
+          "name": "Tugas Akhir Proyek Kelompok",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCE604021",
+          "name": "Game Development",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604123",
+          "name": "Pemrograman Fungsional",
+          "credits": 4,
+          "elective": true
+        },
+        {
+          "code": "CSCE604226",
+          "name": "Pemrograman Kompetitif",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604222",
+          "name": "Pemrograman Logika",
+          "credits": 4,
+          "elective": true
+        },
+        {
+          "code": "CSCE604229",
+          "name": "Pemrograman Paralel",
+          "credits": 4,
+          "elective": true
+        },
+        {
+          "code": "CSCE604227",
+          "name": "Pemrograman Sistem",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604126",
+          "name": "Penjaminan Mutu Perangkat Lunak",
+          "credits": 4,
+          "elective": true
+        },
+        {
+          "code": "CSCE604225",
+          "name": "Praktikum Pemrograman Kompetitif",
+          "credits": 1,
+          "elective": true
+        },
+        {
+          "code": "CSCE604028",
+          "name": "Software Product Line Engineering",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604128",
+          "name": "Teknik Kompilator",
+          "credits": 4,
+          "elective": true
+        },
+        {
+          "code": "CSCE604029",
+          "name": "Topik Khusus Ilmu Komputer",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604230",
+          "name": "Bioinformatika",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604133",
+          "name": "Computer Vision",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604038",
+          "name": "Deep Learning",
+          "credits": 4,
+          "elective": true
+        },
+        {
+          "code": "CSCE604131",
+          "name": "Graf Pengetahuan",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604235",
+          "name": "Pemelajaran Mesin",
+          "credits": 4,
+          "elective": true
+        },
+        {
+          "code": "CSCE604032",
+          "name": "Pemrosesan Bahasa Lisan",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604037",
+          "name": "Penambangan Data",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604031",
+          "name": "Pengolahan Bahasa Manusia",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604036",
+          "name": "Representasi Pengetahuan dan Penalaran",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604232",
+          "name": "Robotika",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604135",
+          "name": "Temu-balik Informasi",
+          "credits": 4,
+          "elective": true
+        },
+        {
+          "code": "CSIE604274",
+          "name": "Administrasi Sistem",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604271",
+          "name": "Arsitektur Aplikasi Web",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604174",
+          "name": "Basis Data Lanjut",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604078",
+          "name": "Internet of Things",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604172",
+          "name": "Komputasi Awan",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604179",
+          "name": "Teknologi Mobile",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604258",
+          "name": "Ethical Hacking",
+          "credits": 4,
+          "elective": true
+        },
+        {
+          "code": "CSCE604156",
+          "name": "Forensik Digital",
+          "credits": 4,
+          "elective": true
+        },
+        {
+          "code": "CSCE604254",
+          "name": "Sistem Terdistribusi",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604151",
+          "name": "Sistem Tertanam",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604212",
+          "name": "Persamaan Differensial",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604111",
+          "name": "Simulasi dan Pemodelan",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604045",
+          "name": "Geometri Komputasional",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604243",
+          "name": "Kriptografi dan Keamanan Informasi",
+          "credits": 4,
+          "elective": true
+        },
+        {
+          "code": "CSCE604183",
+          "name": "Pengajaran Berbantuan Komputer",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604290",
+          "name": "Technopreneurship",
+          "credits": 3,
+          "elective": true
+        }
+      ]
+    },
+    {
+      "id": "IS",
+      "name": "Sistem Informasi",
+      "source_url": "https://course.csui.dev/?prodi=IS",
+      "courses": [
+        {
+          "code": "UIGE600004",
+          "name": "MPK Agama",
+          "credits": 2,
+          "elective": false
+        },
+        {
+          "code": "UIGE600003",
+          "name": "MPK B. Inggris",
+          "credits": 2,
+          "elective": false
+        },
+        {
+          "code": "CSGE601012",
+          "name": "Kalkulus 1",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE601010",
+          "name": "Matematika Diskret 1",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE601020",
+          "name": "Dasar-Dasar Pemrograman 1",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSIM601190",
+          "name": "Manajemen Bisnis",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSIM601191",
+          "name": "Komunikasi Bisnis dan Teknis",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "UIGE600006",
+          "name": "MPKT (MPKT)",
+          "credits": 6,
+          "elective": false
+        },
+        {
+          "code": "CSGE601021",
+          "name": "Dasar-Dasar Pemrograman 2",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE601011",
+          "name": "Matematika Diskret 2",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSIM601251",
+          "name": "Dasar-Dasar Arsitektur Komputer",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSIM601280",
+          "name": "Prinsip-prinsip Sistem Informasi",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE602022",
+          "name": "Pemrograman Berbasis Platform",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE602040",
+          "name": "Struktur Data & Algoritma",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE602012",
+          "name": "Aljabar Linier",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSIM602155",
+          "name": "Pengantar Sistem Operasi",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSIM102113",
+          "name": "Pengantar Statistika",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE602023",
+          "name": "Pengantar Keamanan Perangkat Lunak",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE602024",
+          "name": "Sistem Interaksi",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE602070",
+          "name": "Basis Data",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSIM602263",
+          "name": "Sistem Informasi Perusahaan dan Akuntansi",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSIM602281",
+          "name": "Manajemen Proyek Teknologi Informasi",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSIM603026",
+          "name": "Arsitektur dan Pemrograman Aplikasi Perusahaan",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSIM603183",
+          "name": "Analisis dan Perancangan Sistem Informasi",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSIM603182",
+          "name": "Manajemen Sistem Informasi",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSIM603154",
+          "name": "Jaringan Komunikasi dan Data",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE603091",
+          "name": "Metodologi Penelitian & Penulisan Ilmiah",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE603130",
+          "name": "Kecerdasan Artifisial & Sains Data Dasar",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSIM603229",
+          "name": "Proyek Pengembangan Sistem Informasi",
+          "credits": 6,
+          "elective": false
+        },
+        {
+          "code": "CSGE614093",
+          "name": "Komputer dan Masyarakat",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE604097",
+          "name": "Kerja Praktik",
+          "credits": 6,
+          "elective": false
+        },
+        {
+          "code": "CSGE604099",
+          "name": "Tugas Akhir Individu",
+          "credits": 6,
+          "elective": false
+        },
+        {
+          "code": "CSIE604274",
+          "name": "Administrasi Sistem (System Administration)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604171",
+          "name": "Arsitektur Perusahaan (Enterprise Architecture)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604174",
+          "name": "Basis Data Lanjut (Advanced Databases)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604271",
+          "name": "Inteligensi Bisnis (Business Intelligence)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604276",
+          "name": "Manajemen Infrastruktur (Infrastructure Management)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604378",
+          "name": "Manajemen Layanan TI (IT Service Management)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604279",
+          "name": "Pembangunan TIK untuk Negara Berkembang (ICT for Development)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604273",
+          "name": "Pengelolaan Data Besar (Big Data Management)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604179",
+          "name": "Teknologi Mobile",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604284",
+          "name": "Analitika Media Sosial (Social Media Analytics)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604186",
+          "name": "Aspek Legal Keamanan Informasi dan SI/TI (Legal Aspects of Information Security and Information Technology)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604181",
+          "name": "Dasar-dasar Audit SI (Introduction to IS Audit)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604183",
+          "name": "Keamanan Siber Level Strategis Perusahaan (Strategic Cybersecurity)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604180",
+          "name": "Manajemen Pengetahuan (Knowledge Management)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604180",
+          "name": "Pemasaran Media Digital (Digital Media Marketing)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604285",
+          "name": "Sistem Informasi Sumber Daya Manusia (Human Resource Information Systems)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604182",
+          "name": "Tata Kelola SI/TI (IT Governance)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604080",
+          "name": "Topik Khusus SI (Special Topics on IS)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604160",
+          "name": "E-dagang (E-commerce)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604161",
+          "name": "Kesehatan Elektronik (E-health)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604163",
+          "name": "Manajemen Hubungan Pelanggan (Customer Relationship Management)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604262",
+          "name": "Manajemen Proses Bisnis (Business Process Management)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604165",
+          "name": "Manajemen Rantai Suplai (Supply Chain Management)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604156",
+          "name": "Forensik Digital (Digital Forensics)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604258",
+          "name": "Peretasan secara Etis (Ethical Hacking)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE604243",
+          "name": "Kriptografi dan Keamanan Informasi (Cryptography & Information Security)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSIE604290",
+          "name": "Kewirausahaan SI/TI (Technopreneurship)",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSCE6042780",
+          "name": "Pengelolaan Produk Digital (Digital Product Management)",
+          "credits": 3,
+          "elective": true
+        }
+      ]
+    },
+    {
+      "id": "AI",
+      "name": "Kecerdasan Artifisial",
+      "source_url": "https://course.csui.dev/?prodi=AI",
+      "courses": [
+        {
+          "code": "CSGE601020",
+          "name": "Dasar-Dasar Pemrograman 1",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAM601011",
+          "name": "Kalkulus Univariat",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAM601010",
+          "name": "Logika dan Struktur Diskret",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "UIGE600004",
+          "name": "MPK Agama",
+          "credits": 2,
+          "elective": false
+        },
+        {
+          "code": "UIGE600003",
+          "name": "MPK Bahasa Inggris",
+          "credits": 2,
+          "elective": false
+        },
+        {
+          "code": "CSAM601012",
+          "name": "Struktur Linear",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE601021",
+          "name": "Dasar-Dasar Pemrograman 2",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAM601022",
+          "name": "Desain Produk Kecerdasan Artifisial",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "UIGE600007",
+          "name": "MPK Terintegrasi",
+          "credits": 6,
+          "elective": false
+        },
+        {
+          "code": "CSAM601014",
+          "name": "Probabilitas dan Statistika",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE602040",
+          "name": "Struktur Data dan Algoritma",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE602070",
+          "name": "Basis Data",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAM602013",
+          "name": "Kalkulus Multivariat",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSAM602150",
+          "name": "Pengantar Arsitektur Komputer dan Sistem Operasi",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAM602131",
+          "name": "Representasi Pengetahuan dan Penalaran",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSAM602130",
+          "name": "Sains Data dan Pemelajaran Mesin",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAM602232",
+          "name": "Pemelajaran Dalam",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAM602241",
+          "name": "Pencarian dan Optimisasi",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAM602233",
+          "name": "Penglihatan Komputer",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAM602251",
+          "name": "Rekayasa dan Operasi Sistem Kecerdasan Artifisial",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAM602271",
+          "name": "Rekayasa Data",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAM603090",
+          "name": "Etika Kecerdasan Artifisial",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSAM603152",
+          "name": "Jaringan Sistem Komputer",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAM603135",
+          "name": "Kecerdasan Artifisial Generatif",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE603091",
+          "name": "Metodologi Penelitian dan Penulisan Ilmiah",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSAM603134",
+          "name": "Pengolahan Bahasa Manusia",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAM603223",
+          "name": "Proyek Pengembangan Produk Kecerdasan Artifisial",
+          "credits": 6,
+          "elective": false
+        },
+        {
+          "code": "CSGE604097",
+          "name": "Kerja Praktik",
+          "credits": 6,
+          "elective": false
+        },
+        {
+          "code": "CSGE614093",
+          "name": "Komputer dan Masyarakat",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE604099",
+          "name": "Tugas Akhir Individu",
+          "credits": 6,
+          "elective": false
+        },
+        {
+          "code": "CSGE604098",
+          "name": "Tugas Akhir Proyek Kelompok",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSAE604236",
+          "name": "Analitika Data Sosial",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSAE604131",
+          "name": "Graf Pengetahuan",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSAE604034",
+          "name": "Kecerdasan Artifisial Tepi",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSEA604031",
+          "name": "Pemelajaran Mesin Graf",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSAE604030",
+          "name": "Pemelajaran Mesin Klasik",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSAE604233",
+          "name": "Pemelajaran Penguatan",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSAE604032",
+          "name": "Pemrosesan Bahasa Lisan",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSAE604037",
+          "name": "Penambangan Data",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSAE604033",
+          "name": "Peramalan Kuantitatif",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSAE604232",
+          "name": "Robotika",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSAE604135",
+          "name": "Temu-Balik Informasi",
+          "credits": 4,
+          "elective": true
+        },
+        {
+          "code": "CSAE604035",
+          "name": "Visualisasi Data dan Informasi",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSAE604222",
+          "name": "Pemrograman Logika",
+          "credits": 4,
+          "elective": true
+        },
+        {
+          "code": "CSAE604240",
+          "name": "Bioinformatika",
+          "credits": 3,
+          "elective": true
+        },
+        {
+          "code": "CSAE604070",
+          "name": "Basis Data Kecerdasan Artifisial",
+          "credits": 3,
+          "elective": true
+        }
+      ]
+    },
+    {
+      "id": "CS_KKI",
+      "name": "Ilmu Komputer KKI",
+      "source_url": "https://course.csui.dev/?prodi=CS_KKI",
+      "courses": [
+        {
+          "code": "CSGE601012",
+          "name": "Calculus 1",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE601010",
+          "name": "Discrete Mathematics 1",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE601020",
+          "name": "Foundations of Programming 1",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM601150",
+          "name": "Introduction to Digital Systems",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE602012",
+          "name": "Linear Algebra",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSCM601213",
+          "name": "Calculus 2",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE602040",
+          "name": "Data Structures & Algorithms",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE601011",
+          "name": "Discrete Mathematics 2",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE601021",
+          "name": "Foundations of Programming 2",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM601252",
+          "name": "Introduction to Computer Organization",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSCM602241",
+          "name": "Automata & Theory of Languages",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE602070",
+          "name": "Databases",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM602055",
+          "name": "Operating Systems",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSGE602022",
+          "name": "Platform-based Development",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM602013",
+          "name": "Statistics & Probability",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSCM602223",
+          "name": "Advanced Programming",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM603142",
+          "name": "Algorithm Design & Analysis",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM603154",
+          "name": "Computer Networks & Security",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE603130",
+          "name": "Introduction to Artificial Intelligence and Data Science",
+          "credits": 4,
+          "elective": false
+        },
+        {
+          "code": "CSCM603125",
+          "name": "Software Engineering",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE614093",
+          "name": "Computer & Society",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE602024",
+          "name": "Human Computer Interaction",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSCM603117",
+          "name": "Numerical Analysis",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSGE603091",
+          "name": "Scientific Writing & Research Methodology",
+          "credits": 3,
+          "elective": false
+        },
+        {
+          "code": "CSCM603228",
+          "name": "Software Engineering Projects",
+          "credits": 6,
+          "elective": false
+        }
+      ]
+    }
+  ]
+}

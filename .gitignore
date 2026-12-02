@@ -1,0 +1,11 @@
+
+
+# Local Python authentication state and secrets
+backend/.venv/
+backend/.venvclear/
+**/__pycache__/
+*.py[cod]
+backend/.env
+backend/data/
+backend/ADMIN_SETUP_CODE.txt
+backend/.auth-backup/
