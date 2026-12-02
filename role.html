@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Choose Your Role - PaChill</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+
+        <div class="logo">
+            Pa<span>Chill.</span>
+        </div>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="#">About</a>
+            <a href="#">Features</a>
+        </div>
+
+        <a href="index.html" class="back-home">
+            ← Back to Home
+        </a>
+
+    </nav>
+
+
+    <!-- ROLE SELECTION -->
+    <main class="role-page">
+
+        <div class="role-heading">
+
+            <p class="subtitle">WELCOME TO PACHILL</p>
+
+            <h1>
+                Choose Your <span>Role.</span>
+            </h1>
+
+            <p class="role-description">
+                Choose how you want to access PaChill.
+                Select your role to continue.
+            </p>
+
+        </div>
+
+
+        <div class="role-container">
+
+            <!-- MAHASISWA -->
+            <div class="role-card">
+
+                <div class="role-icon">
+                    🎓
+                </div>
+
+                <h2>Mahasiswa</h2>
+
+                <p>
+                    Your academic space to access
+                    course materials, quiz archives,
+                    and personal grades.
+                </p>
+
+                <button
+                    class="role-button student-button"
+                    onclick="selectRole('Mahasiswa')">
+
+                    Continue as Student →
+
+                </button>
+
+            </div>
+
+
+            <!-- ASDOS -->
+            <div class="role-card">
+
+                <div class="role-icon">
+                    📚
+                </div>
+
+                <h2>ASDOS</h2>
+
+                <p>
+                    Manage course materials,
+                    upload quiz archives,
+                    and submit student grades.
+                </p>
+
+                <button
+                    class="role-button asdos-button"
+                    onclick="selectRole('ASDOS')">
+
+                    Continue as ASDOS →
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="role-footer">
+            <p>© 2026 PaChill — Made for Fasilkom UI</p>
+        </div>
+
+    </main>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

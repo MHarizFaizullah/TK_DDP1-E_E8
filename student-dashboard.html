@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard Mahasiswa | PaChill</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-logo">
+                Pa<span>Chill.</span>
+            </div>
+
+            <p class="sidebar-label">MENU UTAMA</p>
+
+            <nav class="sidebar-menu">
+
+                <a href="student-dashboard.html"
+                   class="menu-item active">
+                    <span>▦</span>
+                    Dashboard
+                </a>
+
+                <a href="#" class="menu-item"
+                   onclick="openFeature('Kuis'); return false;">
+                    <span>▣</span>
+                    Kuis
+                </a>
+
+                <a href="#" class="menu-item"
+                   onclick="openFeature('Materi'); return false;">
+                    <span>📚</span>
+                    Materi
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <a href="#" class="menu-item">
+                    <span>⚙</span>
+                    Profil
+                </a>
+
+                <a href="index.html"
+                   class="menu-item logout-item"
+                   onclick="logout()">
+                    <span>↪</span>
+                    Keluar
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main">
+
+            <!-- TOPBAR -->
+            <header class="dashboard-topbar">
+
+                <div>
+                    <p class="topbar-label">
+                        STUDENT PORTAL
+                    </p>
+
+                    <h2>Dashboard</h2>
+                </div>
+
+                <div class="student-profile">
+
+                    <div class="profile-avatar">
+                        S
+                    </div>
+
+                    <div>
+                        <h4>Mahasiswa</h4>
+                        <p>Fasilkom UI</p>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- WELCOME SECTION -->
+            <section class="welcome-section">
+
+                <div>
+                    <p class="welcome-label">
+                        WELCOME TO PACHILL
+                    </p>
+
+                    <h1>
+                        Halo, Mahasiswa! 👋
+                    </h1>
+
+                    <p>
+                        Semua arsip akademikmu, sekarang dalam satu tempat.
+                    </p>
+                </div>
+
+                <div class="welcome-decoration">
+                    📖
+                </div>
+
+            </section>
+
+
+            <!-- MAIN FEATURES -->
+            <section class="main-features">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Explore PaChill</h2>
+
+                        <p>
+                            Pilih fitur yang ingin kamu akses.
+                        </p>
+                    </div>
+                </div>
+
+
+                <div class="feature-grid">
+
+                    <!-- KUIS -->
+                    <article class="feature-card quiz-card">
+
+                        <div class="feature-icon quiz-icon">
+                            <span>▣</span>
+                        </div>
+
+                        <div class="feature-content">
+
+                            <p class="feature-category">
+                                QUIZ ARCHIVE
+                            </p>
+
+                            <h2>Kuis</h2>
+
+                            <p>
+                                Temukan arsip kuis dari mata kuliah
+                                yang sedang kamu ambil. Pelajari
+                                dokumentasi dan soal kuis sebelumnya.
+                            </p>
+
+                        </div>
+
+                        <button
+                            class="feature-button quiz-button"
+                            onclick="openFeature('Kuis')">
+
+                            Jelajahi Arsip
+                            <span>→</span>
+
+                        </button>
+
+                    </article>
+
+
+                    <!-- MATERI -->
+                    <article class="feature-card material-card">
+
+                        <div class="feature-icon material-icon">
+                            <span>📚</span>
+                        </div>
+
+                        <div class="feature-content">
+
+                            <p class="feature-category">
+                                LEARNING MATERIALS
+                            </p>
+
+                            <h2>Materi</h2>
+
+                            <p>
+                                Akses catatan, rangkuman, PPT,
+                                dan modul pembelajaran yang
+                                dibagikan oleh ASDOS.
+                            </p>
+
+                        </div>
+
+                        <button
+                            class="feature-button material-button"
+                            onclick="openFeature('Materi')">
+
+                            Lihat Materi
+                            <span>→</span>
+
+                        </button>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- INFORMATION -->
+            <section class="dashboard-info">
+
+                <div class="info-icon">
+                    💡
+                </div>
+
+                <div>
+                    <h3>Belajar lebih terorganisir!</h3>
+
+                    <p>
+                        Materi dan arsip kuis akan ditampilkan
+                        berdasarkan mata kuliah yang kamu ambil
+                        pada semester aktif.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                © 2026 PaChill — Made for Fasilkom UI
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
