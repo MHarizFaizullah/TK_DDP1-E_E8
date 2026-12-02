@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - PaChill</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+
+        <div class="logo">
+            Pa<span>Chill.</span>
+        </div>
+
+        <a href="role.html" class="back-home">
+            ← Back to Role Selection
+        </a>
+
+    </nav>
+
+
+    <!-- LOGIN SECTION -->
+    <main class="login-page">
+
+        <div class="login-card">
+
+            <!-- LOGO -->
+            <div class="login-logo">
+                <img
+                    src="assets/pachill.png"
+                    alt="PaChill Logo">
+            </div>
+
+            <!-- HEADING -->
+            <p class="subtitle">
+                WELCOME BACK
+            </p>
+
+            <h1>
+                Welcome Back to <span>PaChill.</span>
+            </h1>
+
+            <p class="login-description">
+                Your academic journey starts here.
+                Sign in using your Universitas Indonesia account.
+            </p>
+
+
+            <!-- SELECTED ROLE -->
+            <div class="selected-role">
+
+                <p>You're signing in as</p>
+
+                <h2 id="selectedRole">
+                    Loading role...
+                </h2>
+
+            </div>
+
+
+            <!-- SSO BUTTON -->
+            <button
+                class="sso-button"
+                onclick="simulateSSO()">
+
+                <span class="ui-icon">UI</span>
+
+                Continue with UI SSO →
+
+            </button>
+
+
+            <p class="sso-note">
+                Use your Universitas Indonesia SSO account
+                to access PaChill.
+            </p>
+
+
+            <!-- BACK BUTTON -->
+            <button
+                class="back-btn"
+                onclick="window.location.href='role.html'">
+
+                ← Change Role
+
+            </button>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2026 PaChill — Made for Fasilkom UI</p>
+    </footer>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

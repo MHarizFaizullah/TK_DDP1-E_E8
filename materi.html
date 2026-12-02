@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materi | PaChill</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <div class="sidebar-logo">Pa<span>Chill.</span></div>
+            <p class="sidebar-label">MENU UTAMA</p>
+
+            <nav class="sidebar-menu">
+                <a href="student-dashboard.html" class="menu-item">
+                    <span>▦</span> Dashboard
+                </a>
+                <a href="kuis.html" class="menu-item">
+                    <span>▣</span> Kuis
+                </a>
+                <a href="materi.html" class="menu-item active">
+                    <span>📚</span> Materi
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="index.html" class="menu-item logout-item" onclick="logout()">
+                    <span>↪</span> Keluar
+                </a>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="topbar-label">STUDENT PORTAL</p>
+                    <h2>Materi Perkuliahan</h2>
+                </div>
+
+                <div class="student-profile">
+                    <div class="profile-avatar">S</div>
+                    <div>
+                        <h4>Mahasiswa</h4>
+                        <p>Fasilkom UI</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="page-intro">
+                <a href="student-dashboard.html">← Kembali ke Dashboard</a>
+                <h1>Materi Perkuliahan</h1>
+                <p>
+                    Temukan catatan, rangkuman, PPT, dan modul
+                    pembelajaran yang dibagikan oleh ASDOS.
+                </p>
+            </section>
+
+            <section class="course-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Mata Kuliah</h2>
+                        <p>Pilih mata kuliah untuk mengakses materinya.</p>
+                    </div>
+                </div>
+
+                <div class="subject-grid">
+
+                    <article class="subject-card">
+                        <div class="subject-icon blue">D1</div>
+                        <h3>DDP1</h3>
+                        <p>Dasar-Dasar Pemrograman 1</p>
+                        <button onclick="openSubject('DDP1', 'Materi')">
+                            Lihat Materi →
+                        </button>
+                    </article>
+
+                    <article class="subject-card">
+                        <div class="subject-icon red">MB</div>
+                        <h3>Manbis</h3>
+                        <p>Manajemen Bisnis</p>
+                        <button onclick="openSubject('Manbis', 'Materi')">
+                            Lihat Materi →
+                        </button>
+                    </article>
+
+                    <article class="subject-card">
+                        <div class="subject-icon purple">MD</div>
+                        <h3>Matdis</h3>
+                        <p>Matematika Diskrit</p>
+                        <button onclick="openSubject('Matdis', 'Materi')">
+                            Lihat Materi →
+                        </button>
+                    </article>
+
+                    <article class="subject-card">
+                        <div class="subject-icon green">K</div>
+                        <h3>Kalkulus</h3>
+                        <p>Kalkulus</p>
+                        <button onclick="openSubject('Kalkulus', 'Materi')">
+                            Lihat Materi →
+                        </button>
+                    </article>
+
+                    <article class="subject-card">
+                        <div class="subject-icon orange">KS</div>
+                        <h3>Kombistek</h3>
+                        <p>Komputasi dan Sistem Teknologi</p>
+                        <button onclick="openSubject('Kombistek', 'Materi')">
+                            Lihat Materi →
+                        </button>
+                    </article>
+
+                </div>
+            </section>
+
+            <footer class="dashboard-footer">
+                © 2026 PaChill — Made for Fasilkom UI
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
