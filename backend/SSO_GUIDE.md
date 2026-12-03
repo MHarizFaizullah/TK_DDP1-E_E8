@@ -35,7 +35,7 @@ cd /d C:\Users\HP\TK_DDP1-E_E8\backend
 
 `cd /d` untuk CMD. Di PowerShell gunakan `cd C:\Users\HP\TK_DDP1-E_E8\backend`.
 Buka `http://127.0.0.1:8000/`, bukan port frontend terpisah atau Live Server.
-FastAPI juga melayani folder `frontend/`, dan pemeriksaan sesi berjalan sebelum file frontend dilayani.
+FastAPI melayani file frontend terpilih di root repository. Halaman awal, login, script/style umum dan dua gambar logo bersifat publik. Dashboard, halaman akun, materi, arsip kuis dan API tetap memerlukan sesi SSO. Klik Login pada halaman awal, lalu Continue with UI SSO; role ditentukan server. Buka `/account.html` atau tautan Profil pada dashboard untuk aktivasi admin. Folder `frontend/` percobaan lama tidak digunakan.
 `/health` tetap publik untuk pemeriksaan proses, tanpa data akun.
 
 Jika `.env` belum tersedia, salin `.env.example` ke `.env` (atau gunakan default localhost).

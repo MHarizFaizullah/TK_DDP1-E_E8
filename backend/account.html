@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Academic Hub · Akun SSO UI</title><link rel="stylesheet" href="/auth.css">
+  <script src="/auth.js" defer></script>
+</head>
+<body>
+<main>
+  <header><div><p class="eyebrow">FASILKOM · UNIVERSITAS INDONESIA</p><h1>Academic Hub</h1></div><button id="logout" type="button">Keluar SSO</button></header>
+  <section aria-labelledby="account-title"><h2 id="account-title">Akun kamu</h2><p><a href="/student-dashboard.html">Dashboard</a></p><p id="identity">Memuat akun SSO…</p><dl id="profile"></dl><p id="role-explanation"></p></section>
+  <section id="claim-panel" hidden><h2>Aktifkan admin pertama</h2><p>Khusus pengelola proyek yang memiliki kode aktivasi dari server.</p>
+    <form id="claim-form"><label>Kode aktivasi<input id="admin-code" type="password" maxlength="200" autocomplete="off" required></label><button type="submit">Aktifkan admin</button></form>
+  </section>
+  <section id="admin-panel" hidden><h2>Penugasan asdos</h2><p>Pilih berdasarkan username SSO yang sudah dikonfirmasi dan mata kuliah tugasnya.</p>
+    <form id="asdos-form"><label>Username SSO<input id="asdos-username" maxlength="100" placeholder="nama.pengguna" required></label><label>ID mata kuliah, pisahkan dengan koma<input id="courses" placeholder="DDP1-E, MATDIS-A" required></label><button type="submit">Simpan penugasan</button><button id="revoke" type="button">Cabut semua penugasan username ini</button></form>
+    <h3>Penugasan aktif</h3><ul id="assignments"></ul>
+  </section>
+  <p id="message" role="status" aria-live="polite"></p>
+</main>
+</body></html>

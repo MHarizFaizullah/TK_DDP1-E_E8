@@ -64,13 +64,17 @@ class AuthTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         return code
 
-    def test_health_only_is_public(self):
+    def test_landing_login_and_required_assets_are_public(self):
         self.assertEqual(self.client.get("/health").json(), {"status": "ok"})
-        for path in ["/", "/auth.js", "/auth.css", "/docs", "/openapi.json", "/materials/example.pdf"]:
+        for path in ["/", "/index.html", "/login.html", "/script.js", "/style.css", "/assets/pachill.png"]:
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200, path)
+            self.assertNotIn("set-cookie", response.headers)
+        for path in ["/account.html", "/student-dashboard.html", "/kuis.html", "/materi.html", "/auth.js", "/auth.css", "/docs", "/openapi.json", "/materials/example.pdf"]:
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 303)
-                self.assertTrue(response.headers["location"].startswith("/auth/login?"))
+                self.assertTrue(response.headers["location"].startswith("/login.html?"))
                 self.assertIn("no-store", response.headers["cache-control"])
         self.assertEqual(self.client.get("/api/auth/me").status_code, 401)
 
@@ -81,6 +85,42 @@ class AuthTests(unittest.TestCase):
         self.assertIn("csrf_token", profile)
         self.assertEqual(self.client.get("/").status_code, 200)
         self.assertEqual(self.client.get("/auth.js").status_code, 200)
+
+    def test_public_files_do_not_expose_sources_or_database_even_after_login(self):
+        for authenticated in [False, True]:
+            if authenticated:
+                self.login()
+            for path in ['/backend/main.py', '/backend/account.html', '/.git/config', '/README.md', '/backend/.env', '/assets/../backend/main.py', '/assets/private.pdf']:
+                result = self.client.get(path)
+                self.assertIn(result.status_code, {303, 404}, path)
+                self.assertNotIn('from fastapi', result.text)
+
+    def test_public_home_post_cannot_bypass_authentication_or_csrf(self):
+        self.assertEqual(self.client.post('/').status_code,401)
+        self.login()
+        self.assertEqual(self.client.post('/').status_code,403)
+
+    def test_role_selection_redirects_to_login_and_does_not_create_session(self):
+        response = self.client.get('/role.html')
+        self.assertEqual(response.status_code,303)
+        self.assertEqual(response.headers['location'],'/login.html')
+        self.assertNotIn('set-cookie', response.headers)
+
+    def test_unassigned_can_reach_account_and_public_pages(self):
+        self.login(sso_role='staff')
+        for path in ['/', '/login.html', '/style.css', '/account.html', '/auth.js']:
+            self.assertEqual(self.client.get(path).status_code,200,path)
+        self.assertEqual(self.client.get('/student-dashboard.html').status_code,403)
+
+    def test_login_button_and_default_cas_target(self):
+        page = self.client.get('/login.html')
+        self.assertIn('onclick="loginSSO()"',page.text)
+        self.assertNotIn('simulateSSO()',page.text)
+        response = self.client.get('/auth/login')
+        self.assertEqual(response.status_code,303)
+        self.assertTrue(response.headers['location'].startswith('https://sso.ui.ac.id/cas2/login?'))
+        token = self.client.cookies[self.config.cookie_name]
+        self.assertEqual(self.store.session(token)['next_path'],'/student-dashboard.html')
 
     def test_staff_is_never_automatically_asdos(self):
         profile = self.login(sso_role="staff")

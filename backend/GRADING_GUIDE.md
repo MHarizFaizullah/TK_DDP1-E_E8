@@ -13,7 +13,8 @@ cd /d C:\Users\HP\TK_DDP1-E_E8\backend
 .\.venv\Scripts\python.exe -m uvicorn main:app --reload --no-access-log
 ```
 
-Buka http://127.0.0.1:8000, login SSO, lalu aktifkan admin melalui alur
+Buka http://127.0.0.1:8000, klik Login → Continue with UI SSO. Setelah login, buka
+http://127.0.0.1:8000/account.html (tautan Profil di dashboard), lalu aktifkan admin melalui alur
 yang sudah ada jika belum ada admin. Kode admin lama tidak diganti fitur ini.
 Jika kode bootstrap sudah kedaluwarsa dan belum ada admin, lihat SSO_GUIDE.md
 untuk membuat kode baru menggunakan manage_auth.py.

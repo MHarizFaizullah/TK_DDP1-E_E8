@@ -13,7 +13,7 @@ load_dotenv(BASE_DIR / ".env")
 class Config:
     origin: str = "http://127.0.0.1:8000"
     database: Path = BASE_DIR / "data" / "auth.sqlite3"
-    frontend: Path = BASE_DIR.parent / "frontend"
+    frontend: Path = BASE_DIR.parent
     cookie_name: str = "academic_hub_session"
     session_seconds: int = 8 * 60 * 60
     cas_url: str = "https://sso.ui.ac.id/cas2/"

@@ -1,0 +1,72 @@
+let csrfToken = "";
+const $ = (id) => document.getElementById(id);
+const explain = {
+  admin: "Admin aplikasi diaktifkan dengan kode khusus setelah login SSO.",
+  asdos: "Identitas diverifikasi SSO; penugasan asdos dan mata kuliah ditetapkan admin aplikasi.",
+  mahasiswa: "Role mahasiswa berasal dari atribut peran_user milik SSO UI.",
+  unassigned: "SSO berhasil, tetapi role ini belum memiliki hak akses akademik. Hubungi admin. Staff tidak otomatis dianggap asdos."
+};
+async function api(path, method = "GET", body) {
+  const headers = {};
+  if (method !== "GET") headers["X-CSRF-Token"] = csrfToken;
+  if (body) headers["Content-Type"] = "application/json";
+  const response = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined, credentials: "same-origin" });
+  if (response.status === 401) { location.assign("/login.html?next=%2Faccount.html"); throw new Error("Silakan login SSO lagi."); }
+  const data = await response.json();
+  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Data belum valid. Periksa isianmu.");
+  return data;
+}
+async function load() {
+  const {data: user, csrf_token} = await api("/api/auth/me");
+  csrfToken = csrf_token;
+  $("identity").textContent = user.name;
+  $("profile").replaceChildren();
+  for (const [label, value] of [["Username", user.username], ["NPM", user.npm || "Tidak tersedia"], ["Role aplikasi", user.role], ["Role dari SSO", user.sso_role || "Tidak tersedia"], ["Mata kuliah tugas", user.course_ids.join(", ") || "—"]]) {
+    const dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = label; dd.textContent = value;
+    $("profile").append(dt, dd);
+  }
+  $("role-explanation").textContent = explain[user.role];
+  $("claim-panel").hidden = user.role === "admin";
+  $("admin-panel").hidden = user.role !== "admin";
+  if (user.role === "admin") {
+    const {data} = await api("/api/admin/asdos");
+    $("assignments").replaceChildren();
+    for (const assignment of data) {
+      const item = document.createElement("li");
+      item.textContent = `${assignment.username} · ${assignment.course_id}`;
+      $("assignments").append(item);
+    }
+    if (!data.length) $("assignments").textContent = "Belum ada penugasan.";
+  }
+}
+async function action(task) {
+  $("message").textContent = "Memproses…";
+  try { await task(); $("message").textContent = "Berhasil disimpan."; }
+  catch (error) { $("message").textContent = error.message; }
+}
+$("claim-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  action(async () => {
+    await api("/api/auth/admin/claim", "POST", {code: $("admin-code").value.trim()});
+    $("admin-code").value = "";
+    await load();
+  });
+});
+$("asdos-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  action(async () => {
+    await api("/api/admin/asdos/" + encodeURIComponent($("asdos-username").value.trim()), "PUT", {course_ids: $("courses").value.split(",").map(value => value.trim()).filter(Boolean)});
+    await load();
+  });
+});
+$("revoke").addEventListener("click", () => action(async () => {
+  if (!$("asdos-username").value.trim()) throw new Error("Isi username SSO terlebih dahulu.");
+  await api("/api/admin/asdos/" + encodeURIComponent($("asdos-username").value.trim()), "DELETE");
+  await load();
+}));
+$("logout").addEventListener("click", () => action(async () => {
+  const result = await api("/api/auth/logout", "POST");
+  location.assign(result.logout_url);
+}));
+load().catch(error => { $("message").textContent = error.message; });

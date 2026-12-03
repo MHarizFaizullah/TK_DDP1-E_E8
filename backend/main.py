@@ -1,10 +1,10 @@
 from contextlib import asynccontextmanager
 import secrets
+from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, RedirectResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -49,6 +49,17 @@ def create_app(config=None):
     config = config or load_config()
     store = Store(config.database)
     academic = AcademicStore(store)
+    # Publish specific frontend files, never the repository directory itself.
+    pages = {name: config.frontend / name for name in (
+        "index.html", "login.html", "script.js", "style.css",
+        "student-dashboard.html", "kuis.html", "materi.html",
+        "assets/pachill.png", "assets/pachill.jpeg",
+    )}
+    pages.update({"account.html": Path(__file__).with_name("account.html"),
+                  "auth.js": Path(__file__).with_name("auth.js"),
+                  "auth.css": Path(__file__).with_name("auth.css")})
+    public_pages = {"/", "/index.html", "/login.html", "/role.html", "/script.js", "/style.css",
+                    "/assets/pachill.png", "/assets/pachill.jpeg"}
 
     @asynccontextmanager
     async def lifespan(app):
@@ -71,14 +82,14 @@ def create_app(config=None):
         request.state.session = session
         request.state.user = store.profile(session["username"]) if session and session["username"] else None
         path = request.url.path
-        public = path in {"/health", "/auth/login", "/auth/callback"}
+        public = request.method in {"GET", "HEAD"} and path in public_pages | {"/health", "/auth/login", "/auth/callback"}
         if not public and not request.state.user:
             if path.startswith("/api/") or request.method not in {"GET", "HEAD"}:
                 response = JSONResponse({"detail": "Login SSO diperlukan."}, 401)
             else:
-                response = RedirectResponse("/auth/login?" + urlencode({"next": safe_next(path + ("?" + request.url.query if request.url.query else ""))}), 303)
-        elif request.state.user and request.state.user["role"] == "unassigned" and path not in {
-            "/", "/index.html", "/auth.js", "/auth.css", "/api/auth/me", "/api/auth/admin/claim",
+                response = RedirectResponse("/login.html?" + urlencode({"next": safe_next(path + ("?" + request.url.query if request.url.query else ""))}), 303)
+        elif not public and request.state.user and request.state.user["role"] == "unassigned" and path not in {
+            "/account.html", "/auth.js", "/auth.css", "/api/auth/me", "/api/auth/admin/claim",
             "/api/auth/logout", "/auth/login", "/auth/callback", "/health",
         }:
             response = JSONResponse({"detail": "Role SSO belum memiliki hak akses aplikasi. Hubungi admin."}, 403)
@@ -106,7 +117,7 @@ def create_app(config=None):
         return {"status": "ok"}
 
     @app.get("/auth/login")
-    def login(request: Request, next: str = "/"):
+    def login(request: Request, next: str = "/student-dashboard.html"):
         target = safe_next(next)
         if request.state.user:
             return RedirectResponse(target, 303)
@@ -128,7 +139,8 @@ def create_app(config=None):
         except SSOUnavailable:
             raise HTTPException(502, "SSO UI tidak dapat diverifikasi. Coba /auth/login lagi nanti.")
         token = store.login(identity, config.session_seconds)
-        response = RedirectResponse(safe_next(pending["next_path"]), 303)
+        target = "/account.html" if store.profile(identity["username"])["role"] == "unassigned" else safe_next(pending["next_path"])
+        response = RedirectResponse(target, 303)
         set_cookie(response, token, config.session_seconds)
         return response
 
@@ -185,8 +197,22 @@ def create_app(config=None):
 
     app.include_router(create_academic_router(academic, current_user, admin_user))
 
-    # Only this frontend directory is published, and the middleware runs before it.
-    app.mount("/", StaticFiles(directory=config.frontend, html=True, check_dir=False), name="frontend")
+    @app.get("/", include_in_schema=False)
+    def landing():
+        return FileResponse(pages["index.html"])
+
+    @app.get("/role.html", include_in_schema=False)
+    def role_page():
+        # Roles are granted by the backend after SSO, not selected before login.
+        return RedirectResponse("/login.html", 303)
+
+    def serve_file(path):
+        def page():
+            return FileResponse(path)
+        return page
+
+    for name, file_path in pages.items():
+        app.add_api_route("/" + name, serve_file(file_path), methods=["GET", "HEAD"], include_in_schema=False)
     return app
 
 

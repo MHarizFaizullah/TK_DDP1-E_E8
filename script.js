@@ -1,117 +1,82 @@
+/* PaChill SSO integration. Roles and sessions are verified by the backend. */
+let csrfToken = "";
 
-/* =====================================
-   PACHILL - MAIN JAVASCRIPT
-===================================== */
-
-
-/* =====================================
-   1. ROLE SELECTION
-===================================== */
-
-function selectRole(role) {
-    localStorage.setItem("selectedRole", role);
-
-    window.location.href = "login.html";
+function loginSSO() {
+    const requested = new URLSearchParams(location.search).get("next");
+    const target = requested && requested.startsWith("/") && !requested.startsWith("//")
+        ? requested : "/student-dashboard.html";
+    location.assign("/auth/login?next=" + encodeURIComponent(target));
 }
 
-
-/* =====================================
-   2. LOAD LOGIN PAGE
-===================================== */
-
-function loadLoginPage() {
-    const role = localStorage.getItem("selectedRole");
-    const roleElement = document.getElementById("selectedRole");
-
-    // Berhenti jika bukan halaman login
-    if (!roleElement) return;
-
-    // Periksa role yang dipilih
-    if (role !== "Mahasiswa" && role !== "ASDOS") {
-        window.location.href = "role.html";
-        return;
-    }
-
-    // Tampilkan role pada halaman login
-    roleElement.textContent = role;
+// Compatibility for the old role page: a choice cannot grant permissions.
+function selectRole() {
+    location.assign("/login.html");
 }
 
-
-/* =====================================
-   3. SIMULATE SSO LOGIN
-===================================== */
-
-function simulateSSO() {
-    const role = localStorage.getItem("selectedRole");
-
-    if (!role) {
-        window.location.href = "role.html";
-        return;
+function showError(message) {
+    let status = document.getElementById("session-message");
+    if (!status) {
+        status = document.createElement("p");
+        status.id = "session-message";
+        status.setAttribute("role", "alert");
+        (document.querySelector("main") || document.body).prepend(status);
     }
-
-    if (role === "Mahasiswa") {
-        window.location.href = "student-dashboard.html";
-    }
-
-    else if (role === "ASDOS") {
-        alert("Dashboard ASDOS akan segera tersedia!");
-    }
+    status.textContent = message;
 }
 
-
-/* =====================================
-   4. OPEN DASHBOARD FEATURE
-===================================== */
+async function account() {
+    const response = await fetch("/api/auth/me", {credentials: "same-origin"});
+    if (response.status === 401) {
+        location.assign("/login.html?next=" + encodeURIComponent(location.pathname));
+        throw new Error("Sesi berakhir. Silakan login lagi.");
+    }
+    if (!response.ok) throw new Error("Akun tidak dapat dimuat. Silakan coba lagi.");
+    const result = await response.json();
+    csrfToken = result.csrf_token;
+    return result.data;
+}
 
 function openFeature(feature) {
-    localStorage.setItem("selectedFeature", feature);
-
-    if (feature === "Kuis") {
-        window.location.href = "kuis.html";
-    }
-
-    else if (feature === "Materi") {
-        window.location.href = "materi.html";
-    }
+    if (feature === "Kuis") location.assign("/kuis.html");
+    if (feature === "Materi") location.assign("/materi.html");
 }
-
-
-/* =====================================
-   5. OPEN COURSE
-===================================== */
 
 function openSubject(subject, feature) {
-    localStorage.setItem("selectedCourse", subject);
-    localStorage.setItem("selectedFeature", feature);
-
-    alert(
-        "Mata Kuliah: " + subject +
-        "\nFitur: " + feature +
-        "\n\nHalaman detail mata kuliah akan segera dibuat."
-    );
+    // Archive detail is still owned by the file-storage workstream.
+    alert("Mata Kuliah: " + subject + "\nFitur: " + feature +
+          "\n\nHalaman detail mata kuliah akan segera dibuat.");
 }
 
+async function logout() {
+    try {
+        // Refresh CSRF in case an admin activation rotated the session in another tab.
+        await account();
+        const response = await fetch("/api/auth/logout", {
+            method: "POST", credentials: "same-origin",
+            headers: {"X-CSRF-Token": csrfToken}
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "Logout gagal. Coba lagi.");
+        location.assign(result.logout_url);
+    } catch (error) {
+        showError(error.message);
+    }
+}
 
-/* =====================================
-   6. LOGOUT
-===================================== */
-
-function logout() {
+ document.addEventListener("DOMContentLoaded", async () => {
+    // Public landing/login pages do not initiate SSO or require an existing session.
     localStorage.removeItem("selectedRole");
-    localStorage.removeItem("selectedCourse");
-    localStorage.removeItem("selectedFeature");
-
-    window.location.href = "index.html";
-}
-
-
-/* =====================================
-   7. INITIALIZE WEBSITE
-===================================== */
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    // Menampilkan role pada halaman login
-    loadLoginPage();
-
+    const roleElement = document.getElementById("selectedRole");
+    if (roleElement) roleElement.textContent = "Akun SSO Universitas Indonesia";
+    if (!document.body.classList.contains("dashboard-body")) return;
+    try {
+        const user = await account();
+        const name = user.name || user.username;
+        document.querySelectorAll(".student-profile h4").forEach(el => { el.textContent = name; });
+        document.querySelectorAll(".profile-avatar").forEach(el => { el.textContent = name.slice(0, 1).toUpperCase(); });
+        const greeting = document.querySelector(".welcome-section h1");
+        if (greeting) greeting.textContent = "Halo, " + name + "!";
+    } catch (error) {
+        showError(error.message);
+    }
 });
