@@ -11,6 +11,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from auth_store import Store, digest
 from academic_store import AcademicStore
 from academic_api import create_academic_router
+from resources_api import create_resources_router
 from settings import load_config
 from ui_cas import InvalidTicket, SSOUnavailable, verify_ticket
 
@@ -196,7 +197,7 @@ def create_app(config=None):
         return {"allowed": True, "course_id": course_id}
 
     app.include_router(create_academic_router(academic, current_user, admin_user))
-
+    app.include_router(create_resources_router(academic, current_user))
     @app.get("/", include_in_schema=False)
     def landing():
         return FileResponse(pages["index.html"])
