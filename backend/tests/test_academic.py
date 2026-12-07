@@ -225,6 +225,70 @@ class AcademicTests(unittest.TestCase):
         self.call('GET','/me/grades',expected=403)
         self.call('GET',f'/quizzes/{self.quiz}/grades',expected=403)
 
+    def test_self_enrollment_uses_sso_adds_dashboard_class_and_respects_removal(self):
+        path = f'/classes/{self.other}'
+        self.call('PUT', path+'/registration', {'open': True})
+        self.sign_in('student')
+        catalogue = self.call('GET', f'/enrollment/classes?semester_id={self.semester}&program_id=CS&q=CSGE601020')['data']
+        self.assertEqual([(c['id'], c['student_status']) for c in catalogue], [(self.other, 'available')])
+        self.assertEqual(self.call('GET', f'/enrollment/classes?program_id=IS')['data'], [])
+        self.call('GET', path, expected=403)
+        self.assertEqual(self.client.put(BASE+path+'/enrollment').status_code, 403)
+        for _ in range(2):
+            self.assertEqual(self.call('PUT', path+'/enrollment')['data']['status'], 'enrolled')
+        dashboard = {c['id']: c for c in self.call('GET', '/classes')['data']}
+        self.assertFalse(dashboard[self.other]['can_manage'])
+        self.call('GET', path+'/students', expected=403)
+        self.sign_in('admin')
+        self.assertEqual(self.call('GET', path+'/students')['data'], [{'npm': '12345', 'name': 'Student'}])
+        self.call('DELETE', path+'/students/12345')
+        self.sign_in('student')
+        self.call('PUT', path+'/enrollment', expected=409)
+        self.call('GET', path, expected=403)
+
+    def test_closed_registration_and_ambiguous_identity_cannot_join(self):
+        path = f'/classes/{self.other}'
+        self.sign_in('student')
+        self.call('PUT', path+'/enrollment', expected=409)
+        self.call('PUT', path+'/asdos-application', expected=409)
+        self.call('PUT', path+'/registration', {'open': True}, expected=403)
+        self.sign_in('admin')
+        self.call('PUT', path+'/registration', {'open': True})
+        self.auth.login(dict(username='duplicate', name='Duplicate', npm='12345', sso_role='mahasiswa'), 3600)
+        self.sign_in('student')
+        self.call('PUT', path+'/enrollment', expected=403)
+        self.call('PUT', path+'/asdos-application', expected=403)
+
+    def test_asdos_approval_is_admin_only_class_scoped_and_revocable(self):
+        path = f'/classes/{self.cls}'
+        self.call('PUT', path+'/registration', {'open': True})
+        self.sign_in('asdos2')
+        application = self.call('PUT', path+'/asdos-application')['data']
+        review = f"/asdos-applications/{application['id']}"
+        self.assertEqual(application['status'], 'pending')
+        self.assertEqual(self.call('PUT', path+'/asdos-application')['data'], application)
+        self.assertEqual(self.call('GET', '/classes')['data'], [])
+        self.call('GET', '/asdos-applications', expected=403)
+        self.call('PUT', review, {'status': 'approved'}, expected=403)
+        self.write_grade(expected=403)
+        self.sign_in('admin')
+        self.assertEqual(self.call('GET', '/asdos-applications')['data'][0]['username'], 'asdos2')
+        self.call('PUT', path+'/registration', {'open': False})
+        self.call('PUT', review, {'status': 'approved'})
+        self.assertEqual(self.call('GET', '/asdos-applications')['data'], [])
+        self.sign_in('asdos2')
+        data = self.call('GET', '/classes')['data']
+        self.assertEqual([(c['id'], c['can_manage']) for c in data], [(self.cls, True)])
+        self.assertEqual(self.call('GET', '/me/asdos-applications')['data'][0]['status'], 'approved')
+        self.write_grade()
+        self.call('GET', f'/classes/{self.other}/students', expected=403)
+        self.sign_in('admin')
+        self.call('DELETE', path+'/asdos/asdos2')
+        self.call('PUT', review, {'status': 'approved'}, expected=409)
+        self.sign_in('asdos2')
+        self.write_grade(version=1, expected=403)
+        self.assertEqual(self.call('GET', '/me/asdos-applications')['data'][0]['status'], 'revoked')
+
     def import_file(self, content, filename='students.csv', expected=200):
         return self.call('POST',f'/classes/{self.cls}/students/import?filename={filename}',expected=expected,content=content)
 

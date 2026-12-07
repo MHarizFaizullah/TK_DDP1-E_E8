@@ -1,6 +1,7 @@
 """Class-scoped API for the backend grading workstream."""
 from datetime import datetime, timezone
 from decimal import Decimal
+import re
 import sqlite3
 from typing import Annotated, Literal
 
@@ -44,6 +45,15 @@ class ClassInput(Payload):
     semester_id: int = Field(gt=0)
     program_id: Literal['CS', 'IS', 'CS_KKI', 'AI']
     label: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+    registration_open: bool = False
+
+
+class RegistrationInput(Payload):
+    open: bool
+
+
+class ApplicationDecision(Payload):
+    status: Literal['approved', 'rejected']
 
 
 class StudentInput(Payload):
@@ -74,7 +84,7 @@ def own_npm(db, user):
     npm = user.get('npm', '')
     # Only the verified SSO NPM connects an account to a roster. An ambiguous
     # NPM must be resolved by admin rather than disclosing another student's data.
-    if not npm or user.get('sso_role') != 'mahasiswa':
+    if not re.fullmatch(r'[0-9]{5,20}', npm) or user.get('sso_role') != 'mahasiswa':
         return None
     matches = db.execute('SELECT username FROM users WHERE npm=?', (npm,)).fetchall()
     return npm if len(matches) == 1 and matches[0]['username'] == user['username'] else None
@@ -110,6 +120,24 @@ def enroll(db, class_id, student):
     db.execute('INSERT INTO academic_students VALUES (:npm,:name) ON CONFLICT(npm) DO UPDATE SET name=excluded.name', student)
     db.execute('INSERT INTO academic_enrollments VALUES (?,?,1) ON CONFLICT(class_id,npm) DO UPDATE SET active=1',
                (class_id, student['npm']))
+
+
+def registration_open(db, class_id):
+    if not db.execute('SELECT 1 FROM academic_classes WHERE id=?', (class_id,)).fetchone():
+        raise HTTPException(404, 'Kelas tidak ditemukan.')
+    return bool(db.execute('SELECT 1 FROM academic_open_registrations WHERE class_id=?', (class_id,)).fetchone())
+
+
+def registration_npm(db, user):
+    npm = own_npm(db, user)
+    if not npm:
+        raise HTTPException(403, 'Pendaftaran mandiri memerlukan NPM mahasiswa yang valid dan unik dari SSO.')
+    return npm
+
+
+def set_application_status(db, application_id, status, reviewer):
+    db.execute('UPDATE academic_asdos_applications SET status=?,reviewed_by=?,reviewed_at=? WHERE id=?',
+               (status, reviewer, now(), application_id))
 
 
 def create_academic_router(store, current_user, admin_user):
@@ -163,15 +191,42 @@ def create_academic_router(store, current_user, admin_user):
     def classes(user=Depends(current_user)):
         with store.transaction() as db:
             result = []
-            for cls in rows(db.execute('SELECT c.*,s.start_year,s.term,k.name AS course_name FROM academic_classes c JOIN academic_semesters s ON s.id=c.semester_id JOIN academic_curricula k ON k.course_code=c.course_code AND k.program_id=c.program_id ORDER BY c.id')):
+            for cls in rows(db.execute('''SELECT c.*,s.start_year,s.term,k.name AS course_name,o.class_id IS NOT NULL AS registration_open
+                FROM academic_classes c JOIN academic_semesters s ON s.id=c.semester_id
+                JOIN academic_curricula k ON k.course_code=c.course_code AND k.program_id=c.program_id
+                LEFT JOIN academic_open_registrations o ON o.class_id=c.id ORDER BY c.id''')):
                 try:
                     _, manager = class_access(db, cls['id'], user)
                 except HTTPException as exc:
                     if exc.status_code == 403:
                         continue
                     raise
-                result.append({**cls, 'can_manage': manager})
+                result.append({**cls, 'can_manage': manager, 'registration_open': bool(cls['registration_open'])})
             return {'data': result}
+
+    @router.get('/enrollment/classes')
+    def enrollment_catalog(semester_id: int | None = Query(default=None, gt=0), program_id: str | None = None,
+                           q: str = Query(default='', max_length=150), user=Depends(current_user)):
+        with store.transaction() as db:
+            npm = own_npm(db, user)
+            data = rows(db.execute('''SELECT c.*,s.start_year,s.term,k.name AS course_name,p.name AS program_name,
+                CASE WHEN e.active=1 THEN 'enrolled' WHEN e.active=0 THEN 'removed'
+                     WHEN :npm IS NULL THEN 'unavailable' ELSE 'available' END AS student_status,
+                CASE WHEN a.username IS NOT NULL THEN 'approved'
+                     ELSE COALESCE(r.status,'none') END AS asdos_status
+                FROM academic_open_registrations o JOIN academic_classes c ON c.id=o.class_id
+                JOIN academic_semesters s ON s.id=c.semester_id
+                JOIN academic_programs p ON p.id=c.program_id
+                JOIN academic_curricula k ON k.course_code=c.course_code AND k.program_id=c.program_id
+                LEFT JOIN academic_enrollments e ON e.class_id=c.id AND e.npm=:npm
+                LEFT JOIN academic_assignments a ON a.class_id=c.id AND a.username=:username
+                LEFT JOIN academic_asdos_applications r ON r.class_id=c.id AND r.username=:username
+                WHERE (:semester_id IS NULL OR c.semester_id=:semester_id)
+                    AND (:program_id IS NULL OR c.program_id=:program_id)
+                    AND (instr(lower(k.name),:q)>0 OR instr(lower(c.course_code),:q)>0)
+                ORDER BY s.start_year DESC,s.id DESC,k.name,c.label,c.id''',
+                dict(npm=npm, username=user['username'], semester_id=semester_id, program_id=program_id, q=q.strip().lower())))
+        return {'data': data}
 
     @router.post('/classes', status_code=201)
     def add_class(payload: ClassInput, user=Depends(admin_user)):
@@ -184,13 +239,89 @@ def create_academic_router(store, current_user, admin_user):
                 class_id = db.execute('INSERT INTO academic_classes(course_code,semester_id,program_id,label) VALUES (:course_code,:semester_id,:program_id,:label)', payload.model_dump()).lastrowid
             except sqlite3.IntegrityError:
                 raise HTTPException(409, 'Kelas tersebut sudah ada.')
+            if payload.registration_open:
+                db.execute('INSERT INTO academic_open_registrations VALUES (?)', (class_id,))
         return {'data': {'id': class_id, **payload.model_dump()}}
+
+    @router.put('/classes/{class_id}/registration')
+    def set_registration(class_id: int, payload: RegistrationInput, user=Depends(admin_user)):
+        with store.transaction() as db:
+            class_access(db, class_id, user)
+            if payload.open:
+                db.execute('INSERT OR IGNORE INTO academic_open_registrations VALUES (?)', (class_id,))
+            else:
+                db.execute('DELETE FROM academic_open_registrations WHERE class_id=?', (class_id,))
+        return {'data': {'class_id': class_id, 'open': payload.open}}
+
+    @router.put('/classes/{class_id}/enrollment')
+    def self_enroll(class_id: int, user=Depends(current_user)):
+        with store.transaction() as db:
+            npm = registration_npm(db, user)
+            is_open = registration_open(db, class_id)
+            existing = db.execute('SELECT active FROM academic_enrollments WHERE class_id=? AND npm=?',
+                                  (class_id, npm)).fetchone()
+            if existing and not existing['active']:
+                raise HTTPException(409, 'Keanggotaan telah dinonaktifkan. Hubungi admin.')
+            if not existing:
+                if not is_open:
+                    raise HTTPException(409, 'Pendaftaran kelas ditutup.')
+                name = user['name'].strip()[:150] or user['username']
+                db.execute('INSERT INTO academic_students VALUES (?,?) ON CONFLICT(npm) DO NOTHING', (npm, name))
+                db.execute('INSERT INTO academic_enrollments(class_id,npm) VALUES (?,?)', (class_id, npm))
+        return {'data': {'class_id': class_id, 'status': 'enrolled'}}
+
+    @router.put('/classes/{class_id}/asdos-application')
+    def apply_asdos(class_id: int, user=Depends(current_user)):
+        username = user['username']
+        with store.transaction() as db:
+            registration_npm(db, user)
+            is_open = registration_open(db, class_id)
+            existing = db.execute('SELECT * FROM academic_asdos_applications WHERE class_id=? AND username=?',
+                                  (class_id, username)).fetchone()
+            if existing:
+                return {'data': dict(existing)}
+            if db.execute('SELECT 1 FROM academic_assignments WHERE class_id=? AND username=?', (class_id, username)).fetchone():
+                raise HTTPException(409, 'Kamu sudah ditugaskan sebagai asdos kelas ini.')
+            if not is_open:
+                raise HTTPException(409, 'Pendaftaran kelas ditutup.')
+            application_id = db.execute('''INSERT INTO academic_asdos_applications(class_id,username,status,submitted_at)
+                VALUES (?,?,'pending',?)''', (class_id, username, now())).lastrowid
+            return {'data': dict(db.execute('SELECT * FROM academic_asdos_applications WHERE id=?', (application_id,)).fetchone())}
+
+    @router.get('/me/asdos-applications')
+    def my_applications(user=Depends(current_user)):
+        with store.transaction() as db:
+            return {'data': rows(db.execute('SELECT * FROM academic_asdos_applications WHERE username=? ORDER BY id DESC',
+                                           (user['username'],)))}
+
+    @router.get('/asdos-applications')
+    def applications(status: Literal['pending', 'approved', 'rejected', 'revoked'] = 'pending', user=Depends(admin_user)):
+        with store.transaction() as db:
+            return {'data': rows(db.execute('''SELECT a.*,u.name,u.npm,c.course_code,c.semester_id,c.program_id,c.label
+                FROM academic_asdos_applications a JOIN users u ON u.username=a.username
+                JOIN academic_classes c ON c.id=a.class_id WHERE a.status=? ORDER BY a.id''', (status,)))}
+
+    @router.put('/asdos-applications/{application_id}')
+    def review_application(application_id: int, payload: ApplicationDecision, user=Depends(admin_user)):
+        with store.transaction() as db:
+            application = db.execute('SELECT * FROM academic_asdos_applications WHERE id=?', (application_id,)).fetchone()
+            if not application:
+                raise HTTPException(404, 'Pendaftaran asdos tidak ditemukan.')
+            if application['status'] == payload.status:
+                return {'data': dict(application)}
+            if application['status'] != 'pending':
+                raise HTTPException(409, 'Pendaftaran asdos sudah diproses.')
+            if payload.status == 'approved':
+                db.execute('INSERT OR IGNORE INTO academic_assignments VALUES (?,?)',
+                           (application['class_id'], application['username']))
+            set_application_status(db, application_id, payload.status, user['username'])
+            return {'data': dict(db.execute('SELECT * FROM academic_asdos_applications WHERE id=?', (application_id,)).fetchone())}
 
     @router.get('/classes/{class_id}')
     def class_detail(class_id: int, user=Depends(current_user)):
         with store.transaction() as db:
             cls, manager = class_access(db, class_id, user)
-            return {'data': {**cls, 'can_manage': manager}}
+            return {'data': {**cls, 'can_manage': manager, 'registration_open': registration_open(db, class_id)}}
 
     @router.get('/users')
     def users(q: str = Query(default='', max_length=100), user=Depends(admin_user)):
@@ -210,6 +341,10 @@ def create_academic_router(store, current_user, admin_user):
             if not db.execute('SELECT 1 FROM users WHERE username=?', (username,)).fetchone():
                 raise HTTPException(404, 'Pengguna harus login SSO setidaknya sekali sebelum ditugaskan.')
             db.execute('INSERT OR IGNORE INTO academic_assignments VALUES (?,?)', (class_id, username))
+            application = db.execute('SELECT id FROM academic_asdos_applications WHERE class_id=? AND username=? AND status<>?',
+                                     (class_id, username, 'approved')).fetchone()
+            if application:
+                set_application_status(db, application['id'], 'approved', user['username'])
         return {'status': 'ok'}
 
     @router.delete('/classes/{class_id}/asdos/{username}')
@@ -217,6 +352,10 @@ def create_academic_router(store, current_user, admin_user):
         with store.transaction() as db:
             class_access(db, class_id, user)
             db.execute('DELETE FROM academic_assignments WHERE class_id=? AND username=?', (class_id, username))
+            application = db.execute('SELECT id FROM academic_asdos_applications WHERE class_id=? AND username=? AND status=?',
+                                     (class_id, username, 'approved')).fetchone()
+            if application:
+                set_application_status(db, application['id'], 'revoked', user['username'])
         return {'status': 'ok'}
 
     @router.get('/classes/{class_id}/students')

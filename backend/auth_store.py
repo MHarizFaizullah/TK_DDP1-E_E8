@@ -12,8 +12,9 @@ def digest(value):
 
 
 class Store:
-    def __init__(self, path):
+    def __init__(self, path, admin_sso_username=""):
         self.path = Path(path)
+        self.admin_sso_username = admin_sso_username
 
     @contextmanager
     def connect(self):
@@ -114,7 +115,9 @@ class Store:
                 "SELECT class_id FROM academic_assignments WHERE username=? ORDER BY class_id", (username,))] if db.execute(
                     "SELECT 1 FROM sqlite_master WHERE type='table' AND name='academic_assignments'").fetchone() else []
         profile = dict(user)
-        if admin:
+        if username == self.admin_sso_username:
+            role, source = "admin", "admin_config"
+        elif admin:
             role, source = "admin", "special_code"
         elif courses or class_ids:
             role, source = "asdos", "admin_assignment"
@@ -126,6 +129,8 @@ class Store:
         return profile
 
     def create_admin_code(self):
+        if self.admin_sso_username:
+            raise ValueError("Admin dikelola melalui ADMIN_SSO_USERNAME.")
         code = secrets.token_urlsafe(32)
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -137,6 +142,8 @@ class Store:
         return code
 
     def claim_admin(self, username, code):
+        if self.admin_sso_username:
+            return 409
         now = time.time()
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")

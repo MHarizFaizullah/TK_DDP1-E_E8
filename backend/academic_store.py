@@ -39,6 +39,18 @@ CREATE TABLE IF NOT EXISTS academic_assignments (
  username TEXT NOT NULL REFERENCES users(username),
  PRIMARY KEY(class_id,username)
 );
+CREATE TABLE IF NOT EXISTS academic_open_registrations (
+ class_id INTEGER PRIMARY KEY REFERENCES academic_classes(id)
+);
+CREATE TABLE IF NOT EXISTS academic_asdos_applications (
+ id INTEGER PRIMARY KEY,
+ class_id INTEGER NOT NULL REFERENCES academic_classes(id),
+ username TEXT NOT NULL REFERENCES users(username),
+ status TEXT NOT NULL CHECK(status IN ('pending','approved','rejected','revoked')),
+ submitted_at TEXT NOT NULL,
+ reviewed_by TEXT REFERENCES users(username), reviewed_at TEXT,
+ UNIQUE(class_id,username)
+);
 CREATE TABLE IF NOT EXISTS academic_students (
  npm TEXT PRIMARY KEY, name TEXT NOT NULL
 );

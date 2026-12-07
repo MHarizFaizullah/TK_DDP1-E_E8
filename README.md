@@ -24,6 +24,7 @@ Buka [halaman utama](http://127.0.0.1:8000/), pilih **Login**, lalu **Continue w
 | --- | --- | --- |
 | `APP_ORIGIN` | `http://127.0.0.1:8000` | Origin yang dibuka di browser. HTTP hanya didukung untuk `127.0.0.1` dan `localhost`. |
 | `AUTH_DATABASE` | `backend/data/auth.sqlite3` | Lokasi SQLite untuk autentikasi dan data akademik. Gunakan path absolut saat mengganti lokasi. |
+| `ADMIN_SSO_USERNAME` | Kosong | Username SSO UI yang menjadi admin di server ini. Isi di `.env` saat menyiapkan server dengan database baru. |
 
 Untuk deployment, gunakan origin HTTPS yang diizinkan oleh SSO UI dan penyimpanan persisten untuk SQLite. Jika SSO UI menolak callback lokal, gunakan origin yang telah diizinkan untuk callback `/auth/callback`. Simpan `.env`, database lokal, dan kode aktivasi di luar Git.
 
@@ -36,19 +37,17 @@ SSO UI (CAS 2.0) memverifikasi identitas. Server menentukan peran dan hak akses 
 | Mahasiswa | Mengakses kelas yang diikuti dan melihat nilai kuis sendiri yang sudah dipublikasikan. NPM dari SSO menghubungkan akun ke daftar kelas. |
 | Asisten dosen (asdos) | Membaca daftar mahasiswa, mengelola kuis dan nilai, serta memublikasikan hasil untuk kelas yang ditugaskan. |
 | Admin | Mengelola katalog, semester, kelas, daftar mahasiswa, penugasan asdos, serta kuis dan nilai. |
-| `unassigned` | Dapat membuka profil setelah login. Akses akademik memerlukan peran atau penugasan yang sesuai. |
+| `unassigned` | Dapat membuka dasbor dan profil setelah login. Akses API akademik memerlukan peran atau penugasan yang sesuai. |
 
-### Mengaktifkan admin pertama
+### Menetapkan admin melalui SSO
 
-1. Dari `backend/`, jalankan `.\.venv\Scripts\python.exe manage_auth.py create-admin-code` dengan konfigurasi database yang sama seperti server.
-2. Login melalui SSO UI dan buka [halaman akun](http://127.0.0.1:8000/account.html).
-3. Masukkan kode pada formulir **Aktifkan admin pertama**. Kode bersifat rahasia, berlaku 24 jam, dan hanya dapat digunakan sekali. Jika kode kedaluwarsa sebelum aktivasi, jalankan kembali perintah pada langkah pertama.
+Setelah SSO, tujuan login standar adalah `/student-dashboard.html`. Admin yang sudah tersimpan di database tetap aktif. Untuk menetapkan admin pada server lain, isi `ADMIN_SSO_USERNAME` dengan username akun yang tertera di `GET /api/auth/me`, lalu restart server. Akun tersebut mendapat peran `admin` dari username terverifikasi dan dapat membuka dasbor langsung. Nama tampilan bisa sama pada beberapa akun.
+
+Saat `ADMIN_SSO_USERNAME` diisi, penerbitan dan penggunaan kode admin lama dinonaktifkan. Perubahan variabel ini berlaku untuk hak admin dari konfigurasi. Akun admin yang tersimpan sebelumnya tetap mengikuti database server.
 
 Untuk pengelolaan nilai, admin menetapkan asdos berdasarkan ID kelas melalui API akademik. Formulir penugasan di halaman akun mengelola akses lama berdasarkan kode mata kuliah. Akses nilai mengikuti penugasan per kelas.
 
 Calon asdos harus pernah login SSO sekali sebelum ditugaskan. Seorang asdos dapat menjadi mahasiswa pada kelas lain; frontend menggunakan `can_manage` dari respons kelas untuk menampilkan kontrol pengelola. Jika NPM SSO tidak tersedia atau dipakai beberapa akun, akses nilai mahasiswa ditolak sampai data diperiksa admin.
-
-Perintah pembuatan kode menampilkan kode di terminal, tidak otomatis menulis `ADMIN_SETUP_CODE.txt`. Kode baru membatalkan kode sebelumnya. Jika admin pertama sudah aktif, perintah tidak membuat kode baru. Setelah aktivasi admin, ambil ulang `csrf_token` karena sesi diperbarui.
 
 ## API akademik
 
@@ -62,11 +61,23 @@ Path pada tabel berikut menggunakan awalan `/api/academic`.
 | Kelola katalog | `PUT /courses/{code}`, `PUT /programs/{program_id}/courses/{code}` |
 | Buat semester dan kelas | `POST /semesters`, `POST /classes` |
 | Lihat kelas yang dapat diakses | `GET /classes`, `GET /classes/{class_id}` |
+| Pilih kelas untuk pendaftaran | `GET /enrollment/classes?program_id=CS&semester_id=1&q=pemrograman` |
+| Buka atau tutup pendaftaran kelas | `PUT /classes/{class_id}/registration` dengan `{"open":true}` atau `{"open":false}` (admin) |
+| Daftar sebagai mahasiswa | `PUT /classes/{class_id}/enrollment` tanpa body |
+| Ajukan peran asdos dan cek status | `PUT /classes/{class_id}/asdos-application` tanpa body, `GET /me/asdos-applications` |
+| Tinjau pendaftaran asdos | `GET /asdos-applications?status=pending`, `PUT /asdos-applications/{application_id}` dengan `{"status":"approved"}` atau `{"status":"rejected"}` (admin) |
 | Kelola penugasan asdos | `GET /users`, `GET /classes/{class_id}/asdos`, `PUT /classes/{class_id}/asdos/{username}`, `DELETE /classes/{class_id}/asdos/{username}` |
 | Kelola daftar mahasiswa | `GET /classes/{class_id}/students`, `PUT /classes/{class_id}/students/{npm}`, `DELETE /classes/{class_id}/students/{npm}`, `POST /classes/{class_id}/students/import?filename=students.xlsx` |
 | Unduh header impor | `GET /roster-template.csv` |
 | Buat kuis, simpan nilai, dan publikasikan | `POST /classes/{class_id}/quizzes`, `PUT /quizzes/{quiz_id}/grades/{npm}`, `PUT /quizzes/{quiz_id}/publication` |
 | Lihat nilai dan riwayat | `GET /quizzes/{quiz_id}/grades`, `GET /quizzes/{quiz_id}/grades/{npm}/history`, `GET /me/grades` |
+
+### Pendaftaran mata kuliah untuk dasbor
+
+1. Admin membuka pendaftaran kelas melalui endpoint `registration` atau mengirim `registration_open: true` saat membuat kelas. Kelas lama dan kelas baru tanpa pengaturan itu mulai dengan pendaftaran tertutup.
+2. Panel **Enroll in Courses** mengambil kelas yang terbuka melalui `GET /enrollment/classes`. Filter program dan semester bersifat opsional. `program_id` adalah program kelas dan pilihan filter ini tidak menetapkan program studi pengguna.
+3. Pendaftaran mahasiswa memakai identitas dan NPM unik dari sesi SSO. Setelah `PUT /classes/{class_id}/enrollment` berhasil, muat ulang `GET /classes` untuk dasbor. Daftar kelas terbuka mengembalikan `student_status` (`available`, `enrolled`, `removed`, `unavailable`) dan `asdos_status` (`none`, `pending`, `approved`, `rejected`, `revoked`).
+4. Pendaftaran asdos dimulai dengan status `pending`. Setelah admin menyetujui, kelas muncul di `GET /classes` dengan `can_manage: true`, dan API nilai menerima permintaan untuk kelas yang disetujui. Penutupan pendaftaran menghentikan pendaftaran baru. Admin masih dapat meninjau pendaftaran yang masuk dan mencabut penugasan dengan `DELETE /classes/{class_id}/asdos/{username}`.
 
 Nilai dikirim sebagai string desimal bertitik, misalnya `"17.5"`. Nilai `null` menandakan kuis belum dinilai. Saat menyimpan nilai atau mengubah status publikasi, kirim `expected_version`. Nilai yang belum pernah disimpan memakai versi `0`, sedangkan kuis baru memakai versi `1`. Jika API mengembalikan HTTP 409 karena konflik versi, muat ulang data sebelum mengirim perubahan. Koreksi nilai dicatat dalam riwayat. Akun yang memiliki NPM tidak dapat mengubah nilai untuk NPM miliknya sendiri.
 

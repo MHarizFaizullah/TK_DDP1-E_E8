@@ -106,11 +106,31 @@ class AuthTests(unittest.TestCase):
         self.assertEqual(response.headers['location'],'/login.html')
         self.assertNotIn('set-cookie', response.headers)
 
-    def test_unassigned_can_reach_account_and_public_pages(self):
+    def test_unassigned_can_reach_dashboard_but_not_academic_api(self):
         self.login(sso_role='staff')
-        for path in ['/', '/login.html', '/style.css', '/account.html', '/auth.js']:
+        for path in ['/', '/login.html', '/style.css', '/account.html', '/auth.js', '/student-dashboard.html']:
             self.assertEqual(self.client.get(path).status_code,200,path)
-        self.assertEqual(self.client.get('/student-dashboard.html').status_code,403)
+        self.assertEqual(self.client.get('/api/academic/classes').status_code,403)
+
+    def test_configured_admin_matches_verified_username_and_skips_account_redirect(self):
+        config = Config(database=Path(self.temp.name) / 'configured.sqlite3', admin_sso_username='owner.ui')
+        app = create_app(config)
+        with TestClient(app, base_url=ORIGIN, follow_redirects=False) as client:
+            for username, expected_role in [('other.ui', 'unassigned'), ('owner.ui', 'admin')]:
+                client.cookies.clear()
+                service = parse_qs(urlsplit(client.get('/auth/login').headers['location']).query)['service'][0]
+                state = parse_qs(urlsplit(service).query)['state'][0]
+                identity = dict(username=username, name='Same Name', npm='', sso_role='staff')
+                with patch('main.verify_ticket', new=AsyncMock(return_value=identity)):
+                    result = client.get('/auth/callback', params=dict(state=state, ticket='ST-valid'))
+                self.assertEqual(result.headers['location'], '/student-dashboard.html')
+                profile = client.get('/api/auth/me').json()
+                self.assertEqual(profile['data']['role'], expected_role)
+                claim = client.post('/api/auth/admin/claim', json={'code': 'old'},
+                                    headers={'X-CSRF-Token': profile['csrf_token']})
+                self.assertEqual(claim.status_code, 409)
+            with self.assertRaises(ValueError):
+                app.state.store.create_admin_code()
 
     def test_login_button_and_default_cas_target(self):
         page = self.client.get('/login.html')

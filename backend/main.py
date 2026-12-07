@@ -48,7 +48,7 @@ class AsdosAssignment(BaseModel):
 
 def create_app(config=None):
     config = config or load_config()
-    store = Store(config.database)
+    store = Store(config.database, config.admin_sso_username)
     academic = AcademicStore(store)
     # Publish specific frontend files, never the repository directory itself.
     pages = {name: config.frontend / name for name in (
@@ -90,7 +90,7 @@ def create_app(config=None):
             else:
                 response = RedirectResponse("/login.html?" + urlencode({"next": safe_next(path + ("?" + request.url.query if request.url.query else ""))}), 303)
         elif not public and request.state.user and request.state.user["role"] == "unassigned" and path not in {
-            "/account.html", "/auth.js", "/auth.css", "/api/auth/me", "/api/auth/admin/claim",
+            "/student-dashboard.html", "/account.html", "/auth.js", "/auth.css", "/api/auth/me", "/api/auth/admin/claim",
             "/api/auth/logout", "/auth/login", "/auth/callback", "/health",
         }:
             response = JSONResponse({"detail": "Role SSO belum memiliki hak akses aplikasi. Hubungi admin."}, 403)
@@ -140,8 +140,7 @@ def create_app(config=None):
         except SSOUnavailable:
             raise HTTPException(502, "SSO UI tidak dapat diverifikasi. Coba /auth/login lagi nanti.")
         token = store.login(identity, config.session_seconds)
-        target = "/account.html" if store.profile(identity["username"])["role"] == "unassigned" else safe_next(pending["next_path"])
-        response = RedirectResponse(target, 303)
+        response = RedirectResponse(safe_next(pending["next_path"]), 303)
         set_cookie(response, token, config.session_seconds)
         return response
 
@@ -161,7 +160,7 @@ def create_app(config=None):
         result = store.claim_admin(user["username"], payload.code)
         if result != 200:
             messages = {403: "Kode admin salah atau kedaluwarsa.",
-                        409: "Admin pertama sudah diaktifkan; kode tidak dapat dipakai lagi.",
+                        409: "Admin sudah ditetapkan; kode tidak dapat dipakai lagi.",
                         429: "Terlalu banyak percobaan. Tunggu 15 menit."}
             raise HTTPException(result, messages[result])
         raw = store.rotate_session(request.cookies.get(config.cookie_name), config.session_seconds)

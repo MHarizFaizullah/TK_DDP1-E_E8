@@ -8,7 +8,8 @@ def main():
     parser = argparse.ArgumentParser(description="Pengaturan admin pertama Academic Hub")
     parser.add_argument("command", choices=["create-admin-code"])
     args = parser.parse_args()
-    store = Store(load_config().database)
+    config = load_config()
+    store = Store(config.database, config.admin_sso_username)
     store.init()
     try:
         code = store.create_admin_code()
