@@ -32,16 +32,19 @@
                     Dashboard
                 </a>
 
-                <a href="#" class="menu-item"
-                   onclick="openFeature('Kuis'); return false;">
+                <a href="kuis.html" class="menu-item">
                     <span>▣</span>
                     Kuis
                 </a>
 
-                <a href="#" class="menu-item"
-                   onclick="openFeature('Materi'); return false;">
+                <a href="materi.html" class="menu-item">
                     <span>📚</span>
                     Materi
+                </a>
+
+                <a href="enrollment.html" class="menu-item">
+                    <span>📝</span>
+                    Pendaftaran
                 </a>
 
             </nav>
@@ -198,6 +201,40 @@
                             onclick="openFeature('Materi')">
 
                             Lihat Materi
+                            <span>→</span>
+
+                        </button>
+
+                    </article>
+
+
+                    <!-- PENDAFTARAN -->
+                    <article class="feature-card enrollment-card">
+
+                        <div class="feature-icon enrollment-icon">
+                            <span>📝</span>
+                        </div>
+
+                        <div class="feature-content">
+
+                            <p class="feature-category">
+                                COURSE ENROLLMENT
+                            </p>
+
+                            <h2>Pendaftaran Kelas</h2>
+
+                            <p>
+                                Daftar ke kelas yang sedang dibuka pada semester aktif,
+                                ajukan diri sebagai ASDOS, atau kelola kelas dan semester.
+                            </p>
+
+                        </div>
+
+                        <button
+                            class="feature-button enrollment-button"
+                            onclick="location.assign('/enrollment.html')">
+
+                            Buka Pendaftaran
                             <span>→</span>
 
                         </button>

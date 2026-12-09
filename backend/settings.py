@@ -14,6 +14,7 @@ load_dotenv(BASE_DIR / ".env")
 class Config:
     origin: str = "http://127.0.0.1:8000"
     database: Path = BASE_DIR / "data" / "auth.sqlite3"
+    resources_dir: Path | None = None
     frontend: Path = BASE_DIR.parent
     cookie_name: str = "academic_hub_session"
     session_seconds: int = 8 * 60 * 60
@@ -35,10 +36,16 @@ class Config:
     def secure_cookie(self):
         return urlsplit(self.origin).scheme == "https"
 
+    @property
+    def effective_resources_dir(self) -> Path:
+        return self.resources_dir if self.resources_dir is not None else self.database.parent / "resources"
+
 
 def load_config():
+    resources = os.getenv("RESOURCES_DIR", "").strip()
     return Config(
         origin=os.getenv("APP_ORIGIN", "http://127.0.0.1:8000").rstrip("/"),
         database=Path(os.getenv("AUTH_DATABASE", str(BASE_DIR / "data" / "auth.sqlite3"))),
+        resources_dir=Path(resources) if resources else None,
         admin_sso_username=os.getenv("ADMIN_SSO_USERNAME", "").strip().lower(),
     )

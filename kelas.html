@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Kelas | PaChill</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dashboard-body" data-page="kelas">
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <div class="sidebar-logo">Pa<span>Chill.</span></div>
+            <p class="sidebar-label">MENU UTAMA</p>
+
+            <nav class="sidebar-menu">
+                <a href="student-dashboard.html" class="menu-item">
+                    <span>▦</span> Dashboard
+                </a>
+                <a href="kuis.html" class="menu-item">
+                    <span>▣</span> Kuis
+                </a>
+                <a href="materi.html" class="menu-item">
+                    <span>📚</span> Materi
+                </a>
+                <a href="enrollment.html" class="menu-item">
+                    <span>📝</span> Pendaftaran
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="account.html" class="menu-item">
+                    <span>⚙</span> Profil
+                </a>
+                <a href="index.html" class="menu-item logout-item" onclick="logout(); return false;">
+                    <span>↪</span> Keluar
+                </a>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="topbar-label">PORTAL KELAS</p>
+                    <h2>Detail Kelas</h2>
+                </div>
+
+                <div class="student-profile">
+                    <div class="profile-avatar">S</div>
+                    <div>
+                        <h4>Mahasiswa</h4>
+                        <p>Fasilkom UI</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="page-intro">
+                <a href="materi.html" id="back-link">← Kembali ke Daftar Kelas</a>
+                <div id="class-header" class="portal-card">
+                    <p class="muted-text">Memuat informasi kelas…</p>
+                </div>
+            </section>
+
+            <div id="portal-status"></div>
+
+            <nav class="portal-tabs" id="class-tabs" aria-label="Navigasi kelas" hidden>
+                <button type="button" class="portal-tab active" data-tab="materi">📚 Materi</button>
+                <button type="button" class="portal-tab" data-tab="kuis">▣ Kuis &amp; Nilai</button>
+                <button type="button" class="portal-tab" data-tab="kelola" id="tab-btn-kelola" hidden>⚙ Roster &amp; Pengaturan</button>
+            </nav>
+
+            <!-- PANEL MATERI -->
+            <section id="panel-materi" class="course-section" hidden>
+                <div class="portal-card" id="material-upload-card" hidden>
+                    <h3>Unggah Materi Baru</h3>
+                    <p class="muted-text">Format didukung: PDF, PPTX, DOCX, XLSX, PNG, JPG (maks. 25 MB).</p>
+                    <form id="material-upload-form" class="portal-form">
+                        <div class="form-row">
+                            <label class="form-field">
+                                <span>Judul Materi</span>
+                                <input type="text" id="material-title" maxlength="200" placeholder="Contoh: Slide Pekan 1 - Pengantar Python" required>
+                            </label>
+                            <label class="form-field">
+                                <span>Pilih File</span>
+                                <input type="file" id="material-file" accept=".pdf,.pptx,.docx,.xlsx,.png,.jpg,.jpeg" required>
+                            </label>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="portal-btn portal-btn-primary">Unggah Materi</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="portal-card">
+                    <div class="card-header-row">
+                        <div>
+                            <h3>Daftar Materi Perkuliahan</h3>
+                            <p class="muted-text">Klik Pratinjau untuk PDF/gambar atau Unduh untuk menyimpan file.</p>
+                        </div>
+                    </div>
+                    <div id="materials-list"></div>
+                </div>
+            </section>
+
+            <!-- PANEL KUIS & NILAI -->
+            <section id="panel-kuis" class="course-section" hidden>
+                <div id="student-quiz-view" hidden>
+                    <div class="portal-card">
+                        <h3>Kuis &amp; Nilai Saya</h3>
+                        <p class="muted-text">Hanya kuis yang sudah dipublikasikan oleh ASDOS/Admin yang ditampilkan.</p>
+                        <div id="student-quiz-list"></div>
+                    </div>
+                </div>
+
+                <div id="staff-quiz-view" hidden>
+                    <div class="portal-card">
+                        <h3>Buat Kuis Baru</h3>
+                        <form id="quiz-create-form" class="portal-form">
+                            <div class="form-row">
+                                <label class="form-field">
+                                    <span>Judul Kuis</span>
+                                    <input type="text" id="quiz-title" maxlength="150" placeholder="Contoh: Kuis 1" required>
+                                </label>
+                                <label class="form-field">
+                                    <span>Nilai Maksimum</span>
+                                    <input type="number" id="quiz-max-score" min="0.01" max="1000000" step="0.01" value="100" required>
+                                </label>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="portal-btn portal-btn-primary">Buat Kuis</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="portal-card">
+                        <h3>Daftar Kuis Kelas</h3>
+                        <p class="muted-text">Pilih kuis untuk mengisi nilai mahasiswa, melihat riwayat, atau mengunggah scan jawaban.</p>
+                        <div id="staff-quiz-list"></div>
+                    </div>
+
+                    <div class="portal-card" id="quiz-grading-panel" hidden>
+                        <div class="card-header-row">
+                            <div>
+                                <h3 id="selected-quiz-title">Penilaian Kuis</h3>
+                                <p class="muted-text">Kosongkan nilai untuk menyimpan status belum dinilai (null). Nilai dikirim dengan kontrol versi (optimistic lock).</p>
+                            </div>
+                        </div>
+                        <div class="table-wrap" id="quiz-grades-table-wrap"></div>
+
+                        <div class="history-box" id="grade-history-panel" hidden>
+                            <div class="card-header-row">
+                                <h4 id="grade-history-title">Riwayat Nilai</h4>
+                                <button type="button" class="portal-btn portal-btn-ghost" id="close-history-btn">Tutup</button>
+                            </div>
+                            <div class="table-wrap" id="grade-history-wrap"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL ROSTER & PENGATURAN -->
+            <section id="panel-kelola" class="course-section" hidden>
+                <div class="portal-card" id="class-registration-card" hidden>
+                    <div class="card-header-row">
+                        <div>
+                            <h3>Pendaftaran Mandiri Kelas</h3>
+                            <p class="muted-text" id="class-registration-desc">Status pendaftaran mahasiswa &amp; pengajuan asdos.</p>
+                        </div>
+                        <button type="button" class="portal-btn portal-btn-primary" id="toggle-registration-btn">Ubah Status</button>
+                    </div>
+                </div>
+
+                <div class="portal-card">
+                    <h3>Daftar Mahasiswa Aktif</h3>
+                    <div class="table-wrap" id="roster-table-wrap"></div>
+                </div>
+
+                <div class="portal-card" id="admin-roster-tools" hidden>
+                    <h3>Kelola Mahasiswa (Admin)</h3>
+                    <form id="add-student-form" class="portal-form">
+                        <div class="form-row">
+                            <label class="form-field">
+                                <span>NPM (5–20 digit)</span>
+                                <input type="text" id="student-npm" pattern="[0-9]{5,20}" maxlength="20" placeholder="2406123456" required>
+                            </label>
+                            <label class="form-field">
+                                <span>Nama Lengkap</span>
+                                <input type="text" id="student-name" maxlength="150" placeholder="Nama Mahasiswa" required>
+                            </label>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="portal-btn portal-btn-primary">Tambah / Perbarui Mahasiswa</button>
+                        </div>
+                    </form>
+
+                    <hr class="portal-divider">
+
+                    <h4>Impor Roster Massal (CSV / XLSX)</h4>
+                    <p class="muted-text">
+                        Gunakan kolom <code>npm,name</code> dengan format NPM sebagai teks (maks. 2 MB / 1.000 baris).
+                        <a href="/api/academic/roster-template.csv" class="inline-link">Unduh Template CSV</a>
+                    </p>
+                    <form id="import-roster-form" class="portal-form">
+                        <div class="form-row">
+                            <label class="form-field">
+                                <span>File Roster (.csv atau .xlsx)</span>
+                                <input type="file" id="roster-file" accept=".csv,.xlsx" required>
+                            </label>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="portal-btn portal-btn-secondary">Impor Roster</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="portal-card" id="admin-asdos-tools" hidden>
+                    <h3>Penugasan ASDOS Kelas (Admin)</h3>
+                    <p class="muted-text">Calon ASDOS harus pernah login SSO minimal sekali sebelum dapat ditugaskan.</p>
+
+                    <div id="class-asdos-list"></div>
+
+                    <hr class="portal-divider">
+
+                    <form id="user-search-form" class="portal-form">
+                        <div class="form-row">
+                            <label class="form-field">
+                                <span>Cari Pengguna SSO (Username atau Nama)</span>
+                                <input type="text" id="user-search-query" maxlength="100" placeholder="Ketik sebagian username atau nama...">
+                            </label>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="portal-btn portal-btn-ghost">Cari Pengguna</button>
+                        </div>
+                    </form>
+                    <div id="user-search-results"></div>
+
+                    <form id="assign-asdos-form" class="portal-form" style="margin-top: 16px;">
+                        <div class="form-row">
+                            <label class="form-field">
+                                <span>Tugaskan Username SSO sebagai ASDOS</span>
+                                <input type="text" id="assign-asdos-username" maxlength="100" placeholder="contoh: nama.pengguna" required>
+                            </label>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="portal-btn portal-btn-primary">Tugaskan ASDOS</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <footer class="dashboard-footer">
+                © 2026 PaChill — Made for Fasilkom UI
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="portal.js"></script>
+</body>
+</html>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -8,7 +7,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="dashboard-body">
+<body class="dashboard-body" data-page="materi">
 
     <div class="dashboard-layout">
 
@@ -26,9 +25,15 @@
                 <a href="materi.html" class="menu-item active">
                     <span>📚</span> Materi
                 </a>
+                <a href="enrollment.html" class="menu-item">
+                    <span>📝</span> Pendaftaran
+                </a>
             </nav>
 
             <div class="sidebar-bottom">
+                <a href="account.html" class="menu-item">
+                    <span>⚙</span> Profil
+                </a>
                 <a href="index.html" class="menu-item logout-item" onclick="logout(); return false;">
                     <span>↪</span> Keluar
                 </a>
@@ -56,67 +61,24 @@
                 <a href="student-dashboard.html">← Kembali ke Dashboard</a>
                 <h1>Materi Perkuliahan</h1>
                 <p>
-                    Temukan catatan, rangkuman, PPT, dan modul
-                    pembelajaran yang dibagikan oleh ASDOS.
+                    Pilih kelas yang kamu ikuti atau kelola untuk mengakses catatan,
+                    rangkuman, slide, dan modul pembelajaran.
                 </p>
             </section>
+
+            <div id="portal-status"></div>
 
             <section class="course-section">
                 <div class="section-heading">
                     <div>
-                        <h2>Mata Kuliah</h2>
-                        <p>Pilih mata kuliah untuk mengakses materinya.</p>
+                        <h2>Kelas Aktif</h2>
+                        <p>Data kelas dimuat langsung dari server berdasarkan peran dan pendaftaranmu.</p>
                     </div>
+                    <a href="enrollment.html">+ Cari &amp; Daftar Kelas</a>
                 </div>
 
-                <div class="subject-grid">
-
-                    <article class="subject-card">
-                        <div class="subject-icon blue">D1</div>
-                        <h3>DDP1</h3>
-                        <p>Dasar-Dasar Pemrograman 1</p>
-                        <button onclick="openSubject('DDP1', 'Materi')">
-                            Lihat Materi →
-                        </button>
-                    </article>
-
-                    <article class="subject-card">
-                        <div class="subject-icon red">MB</div>
-                        <h3>Manbis</h3>
-                        <p>Manajemen Bisnis</p>
-                        <button onclick="openSubject('Manbis', 'Materi')">
-                            Lihat Materi →
-                        </button>
-                    </article>
-
-                    <article class="subject-card">
-                        <div class="subject-icon purple">MD</div>
-                        <h3>Matdis</h3>
-                        <p>Matematika Diskrit</p>
-                        <button onclick="openSubject('Matdis', 'Materi')">
-                            Lihat Materi →
-                        </button>
-                    </article>
-
-                    <article class="subject-card">
-                        <div class="subject-icon green">K</div>
-                        <h3>Kalkulus</h3>
-                        <p>Kalkulus</p>
-                        <button onclick="openSubject('Kalkulus', 'Materi')">
-                            Lihat Materi →
-                        </button>
-                    </article>
-
-                    <article class="subject-card">
-                        <div class="subject-icon orange">KS</div>
-                        <h3>Kombistek</h3>
-                        <p>Komputasi dan Sistem Teknologi</p>
-                        <button onclick="openSubject('Kombistek', 'Materi')">
-                            Lihat Materi →
-                        </button>
-                    </article>
-
-                </div>
+                <div class="subject-grid" id="class-grid"></div>
+                <div class="empty-state" id="class-empty" hidden></div>
             </section>
 
             <footer class="dashboard-footer">
@@ -127,5 +89,6 @@
     </div>
 
     <script src="script.js"></script>
+    <script src="portal.js"></script>
 </body>
 </html>

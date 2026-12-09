@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -8,7 +7,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="dashboard-body">
+<body class="dashboard-body" data-page="kuis">
 
     <div class="dashboard-layout">
 
@@ -26,9 +25,15 @@
                 <a href="materi.html" class="menu-item">
                     <span>📚</span> Materi
                 </a>
+                <a href="enrollment.html" class="menu-item">
+                    <span>📝</span> Pendaftaran
+                </a>
             </nav>
 
             <div class="sidebar-bottom">
+                <a href="account.html" class="menu-item">
+                    <span>⚙</span> Profil
+                </a>
                 <a href="index.html" class="menu-item logout-item" onclick="logout(); return false;">
                     <span>↪</span> Keluar
                 </a>
@@ -54,68 +59,38 @@
 
             <section class="page-intro">
                 <a href="student-dashboard.html">← Kembali ke Dashboard</a>
-                <h1>Arsip Kuis</h1>
+                <h1>Arsip Kuis &amp; Nilai</h1>
                 <p>
-                    Pilih mata kuliah untuk melihat dokumentasi
-                    dan arsip kuis yang tersedia.
+                    Pilih kelas untuk melihat kuis, nilai yang telah dipublikasikan,
+                    serta scan jawaban atau kelola penilaian (untuk ASDOS &amp; Admin).
                 </p>
             </section>
+
+            <div id="portal-status"></div>
 
             <section class="course-section">
                 <div class="section-heading">
                     <div>
-                        <h2>Mata Kuliah</h2>
-                        <p>Semester aktif</p>
+                        <h2>Kelas Aktif</h2>
+                        <p>Klik kelas untuk membuka tab Kuis &amp; Nilai.</p>
+                    </div>
+                    <a href="enrollment.html">+ Cari &amp; Daftar Kelas</a>
+                </div>
+
+                <div class="subject-grid" id="class-grid"></div>
+                <div class="empty-state" id="class-empty" hidden></div>
+            </section>
+
+            <section class="course-section" id="my-grades-section" hidden>
+                <div class="section-heading">
+                    <div>
+                        <h2>Rekap Nilai Kuis Saya</h2>
+                        <p>Menampilkan seluruh nilai kuis yang sudah dipublikasikan pada kelas yang kamu ikuti.</p>
                     </div>
                 </div>
 
-                <div class="subject-grid">
-
-                    <article class="subject-card">
-                        <div class="subject-icon blue">D1</div>
-                        <h3>DDP1</h3>
-                        <p>Dasar-Dasar Pemrograman 1</p>
-                        <button onclick="openSubject('DDP1', 'Kuis')">
-                            Lihat Arsip →
-                        </button>
-                    </article>
-
-                    <article class="subject-card">
-                        <div class="subject-icon red">MB</div>
-                        <h3>Manbis</h3>
-                        <p>Manajemen Bisnis</p>
-                        <button onclick="openSubject('Manbis', 'Kuis')">
-                            Lihat Arsip →
-                        </button>
-                    </article>
-
-                    <article class="subject-card">
-                        <div class="subject-icon purple">MD</div>
-                        <h3>Matdis</h3>
-                        <p>Matematika Diskrit</p>
-                        <button onclick="openSubject('Matdis', 'Kuis')">
-                            Lihat Arsip →
-                        </button>
-                    </article>
-
-                    <article class="subject-card">
-                        <div class="subject-icon green">K</div>
-                        <h3>Kalkulus</h3>
-                        <p>Kalkulus</p>
-                        <button onclick="openSubject('Kalkulus', 'Kuis')">
-                            Lihat Arsip →
-                        </button>
-                    </article>
-
-                    <article class="subject-card">
-                        <div class="subject-icon orange">KS</div>
-                        <h3>Kombistek</h3>
-                        <p>Komputasi dan Sistem Teknologi</p>
-                        <button onclick="openSubject('Kombistek', 'Kuis')">
-                            Lihat Arsip →
-                        </button>
-                    </article>
-
+                <div class="portal-card">
+                    <div class="table-wrap" id="my-grades-container"></div>
                 </div>
             </section>
 
@@ -127,5 +102,6 @@
     </div>
 
     <script src="script.js"></script>
+    <script src="portal.js"></script>
 </body>
 </html>

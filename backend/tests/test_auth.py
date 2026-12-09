@@ -106,17 +106,19 @@ class AuthTests(unittest.TestCase):
         self.assertEqual(response.headers['location'],'/login.html')
         self.assertNotIn('set-cookie', response.headers)
 
-    def test_unassigned_can_reach_dashboard_but_not_academic_api(self):
-        self.login(sso_role='staff')
-        for path in ['/', '/login.html', '/style.css', '/account.html', '/auth.js', '/student-dashboard.html']:
+    def test_staff_defaults_to_mahasiswa_and_cannot_access_admin_endpoints(self):
+        profile = self.login(sso_role='staff')
+        self.assertEqual(profile['data']['role'], 'mahasiswa')
+        self.assertEqual(profile['data']['role_source'], 'sso_default')
+        for path in ['/', '/login.html', '/style.css', '/account.html', '/auth.js', '/student-dashboard.html', '/api/academic/classes']:
             self.assertEqual(self.client.get(path).status_code,200,path)
-        self.assertEqual(self.client.get('/api/academic/classes').status_code,403)
+        self.assertEqual(self.client.get('/api/admin/asdos').status_code,403)
 
     def test_configured_admin_matches_verified_username_and_skips_account_redirect(self):
         config = Config(database=Path(self.temp.name) / 'configured.sqlite3', admin_sso_username='owner.ui')
         app = create_app(config)
         with TestClient(app, base_url=ORIGIN, follow_redirects=False) as client:
-            for username, expected_role in [('other.ui', 'unassigned'), ('owner.ui', 'admin')]:
+            for username, expected_role in [('other.ui', 'mahasiswa'), ('owner.ui', 'admin')]:
                 client.cookies.clear()
                 service = parse_qs(urlsplit(client.get('/auth/login').headers['location']).query)['service'][0]
                 state = parse_qs(urlsplit(service).query)['state'][0]
@@ -144,15 +146,15 @@ class AuthTests(unittest.TestCase):
 
     def test_staff_is_never_automatically_asdos(self):
         profile = self.login(sso_role="staff")
-        self.assertEqual(profile["data"]["role"], "unassigned")
+        self.assertEqual(profile["data"]["role"], "mahasiswa")
         self.assertEqual(self.client.get("/api/admin/asdos").status_code, 403)
         self.assertEqual(self.client.get("/api/courses/DDP1/manage-access").status_code, 403)
 
     def test_undocumented_asdos_role_is_not_trusted(self):
-        self.assertEqual(self.login(sso_role="asdos")["data"]["role"], "unassigned")
+        self.assertEqual(self.login(sso_role="asdos")["data"]["role"], "mahasiswa")
 
-    def test_missing_sso_role_does_not_become_student(self):
-        self.assertEqual(self.login(sso_role="")["data"]["role"], "unassigned")
+    def test_missing_sso_role_defaults_to_mahasiswa(self):
+        self.assertEqual(self.login(sso_role="")["data"]["role"], "mahasiswa")
 
     def test_unsolicited_and_wrong_state_are_rejected(self):
         with patch("main.verify_ticket", new=AsyncMock()) as verifier:
@@ -291,6 +293,34 @@ class AuthTests(unittest.TestCase):
             self.assertIn("secure", header)
             self.assertIn("httponly", header)
             self.assertIn("samesite=lax", header)
+
+    def test_new_portal_pages_require_auth_and_allow_authenticated_sso_users(self):
+        for path in ["/kelas.html", "/enrollment.html", "/portal.js"]:
+            anon = self.client.get(path)
+            self.assertEqual(anon.status_code, 303, path)
+            self.assertTrue(anon.headers["location"].startswith("/login.html?"), path)
+        self.login(sso_role="staff")
+        for path in ["/kelas.html", "/enrollment.html", "/portal.js"]:
+            self.assertEqual(self.client.get(path).status_code, 200, path)
+        self.login(sso_role="mahasiswa")
+        for path in ["/kelas.html", "/enrollment.html", "/portal.js"]:
+            self.assertEqual(self.client.get(path).status_code, 200, path)
+
+    def test_admin_claim_enabled_flag_in_me(self):
+        profile = self.login()
+        self.assertTrue(profile["admin_claim_enabled"])
+        self.make_admin()
+        after = self.client.get("/api/auth/me").json()
+        self.assertFalse(after["admin_claim_enabled"])
+        config = Config(database=Path(self.temp.name) / "env_admin.sqlite3", admin_sso_username="owner.ui")
+        app = create_app(config)
+        with TestClient(app, base_url=ORIGIN, follow_redirects=False) as client:
+            service = parse_qs(urlsplit(client.get("/auth/login").headers["location"]).query)["service"][0]
+            state = parse_qs(urlsplit(service).query)["state"][0]
+            identity = dict(username="other.ui", name="Other", npm="", sso_role="mahasiswa")
+            with patch("main.verify_ticket", new=AsyncMock(return_value=identity)):
+                client.get("/auth/callback", params=dict(state=state, ticket="ST-valid"))
+            self.assertFalse(client.get("/api/auth/me").json()["admin_claim_enabled"])
 
 
 class CASTests(unittest.TestCase):

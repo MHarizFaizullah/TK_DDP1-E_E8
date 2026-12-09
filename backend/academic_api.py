@@ -84,7 +84,7 @@ def own_npm(db, user):
     npm = user.get('npm', '')
     # Only the verified SSO NPM connects an account to a roster. An ambiguous
     # NPM must be resolved by admin rather than disclosing another student's data.
-    if not re.fullmatch(r'[0-9]{5,20}', npm) or user.get('sso_role') != 'mahasiswa':
+    if not re.fullmatch(r'[0-9]{5,20}', npm):
         return None
     matches = db.execute('SELECT username FROM users WHERE npm=?', (npm,)).fetchall()
     return npm if len(matches) == 1 and matches[0]['username'] == user['username'] else None
@@ -325,8 +325,9 @@ def create_academic_router(store, current_user, admin_user):
 
     @router.get('/users')
     def users(q: str = Query(default='', max_length=100), user=Depends(admin_user)):
+        query = q.strip().lower()
         with store.transaction() as db:
-            return {'data': rows(db.execute('SELECT username,name,npm,sso_role FROM users WHERE instr(username,?)>0 OR instr(name,?)>0 ORDER BY username LIMIT 100', (q, q)))}
+            return {'data': rows(db.execute('SELECT username,name,npm,sso_role FROM users WHERE instr(lower(username),?)>0 OR instr(lower(name),?)>0 ORDER BY username LIMIT 100', (query, query)))}
 
     @router.get('/classes/{class_id}/asdos')
     def assignments(class_id: int, user=Depends(admin_user)):

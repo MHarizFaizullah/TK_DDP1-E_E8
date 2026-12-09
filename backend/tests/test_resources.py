@@ -1,12 +1,14 @@
+import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 import resources_api
 from main import create_app
-from settings import Config
+from settings import Config, load_config
 
 ORIGIN = 'http://127.0.0.1:8000'
 PDF = b'%PDF-1.4 isi percobaan'
@@ -174,6 +176,15 @@ class ResourceTests(unittest.TestCase):
         response = self.client.post(f'/api/resources/classes/{self.cls}/materials', content=PDF,
                                     params=dict(title='x', filename='x.pdf'), headers={'Origin': ORIGIN})
         self.assertEqual(response.status_code, 403)
+
+    def test_resources_schema_initialized_on_startup_and_resources_dir_config(self):
+        with self.app.state.academic.transaction() as db:
+            table = db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='academic_resources'").fetchone()
+        self.assertIsNotNone(table)
+        custom_dir = Path(self.temp.name) / 'custom_res'
+        with patch.dict(os.environ, {'RESOURCES_DIR': str(custom_dir)}):
+            cfg = load_config()
+        self.assertEqual(cfg.effective_resources_dir, custom_dir)
 
 
 if __name__ == '__main__':

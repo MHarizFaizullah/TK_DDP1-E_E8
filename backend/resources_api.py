@@ -99,20 +99,17 @@ def public(row):
     return out
 
 
+def init_resources_schema(store):
+    """Siapkan tabel metadata file akademik saat startup aplikasi."""
+    with store.transaction() as db:
+        db.executescript(SCHEMA)
+
+
 def create_resources_router(store, current_user, files_dir=None):
     directory = Path(files_dir or os.getenv('RESOURCES_DIR') or store.auth.path.parent / 'resources')
-    ready = {'done': False}
-
-    def ensure_schema():
-        # Tabel dibuat sekali, setelah AcademicStore.init() menyiapkan tabel induknya.
-        if not ready['done']:
-            with store.transaction() as db:
-                db.executescript(SCHEMA)
-            ready['done'] = True
 
     router = APIRouter(prefix='/api/resources', tags=['Resource file'], dependencies=[
-        Depends(APIKeyHeader(name='X-CSRF-Token', scheme_name='CSRF', auto_error=False)),
-        Depends(ensure_schema)])
+        Depends(APIKeyHeader(name='X-CSRF-Token', scheme_name='CSRF', auto_error=False))])
 
     def insert(saved, user, **fields):
         values = dict(fields, **saved, uploaded_by=user['username'],

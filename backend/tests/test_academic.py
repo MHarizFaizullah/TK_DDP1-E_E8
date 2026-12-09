@@ -129,7 +129,8 @@ class AcademicTests(unittest.TestCase):
 
     def test_admin_assigns_staff_without_trusting_sso_staff_role(self):
         self.sign_in('staff')
-        self.call('GET','/classes',expected=403)
+        self.assertEqual(self.call('GET', '/classes')['data'], [])
+        self.write_grade(expected=403)
         self.sign_in('admin')
         self.call('PUT',f'/classes/{self.cls}/asdos/staff')
         self.sign_in('staff')
@@ -327,6 +328,31 @@ class AcademicTests(unittest.TestCase):
                 db.execute('INSERT INTO academic_assignments VALUES (?,?)',(999,'asdos'))
         schema = self.client.get('/openapi.json').json()
         self.assertIn('CSRF',schema['components']['securitySchemes'])
+
+    def test_user_search_is_case_insensitive(self):
+        self.auth.login(dict(username='budi.ui', name='Budi Santoso', npm='22001', sso_role='mahasiswa'), 3600)
+        self.sign_in('admin')
+        by_user = self.call('GET', '/users?q=BUDI')['data']
+        by_name = self.call('GET', '/users?q=SaNtOsO')['data']
+        self.assertEqual([u['username'] for u in by_user], ['budi.ui'])
+        self.assertEqual([u['username'] for u in by_name], ['budi.ui'])
+
+    def test_staff_sso_role_with_npm_can_enroll_and_view_grades(self):
+        self.call('PUT', f'/classes/{self.other}/registration', {'open': True})
+        other_quiz = self.call('POST', f'/classes/{self.other}/quizzes', {'title': 'Kuis Staff Mhs', 'max_score': '50'}, 201)['data']['id']
+        self.auth.login(dict(username='staff.mhs', name='Staff Mahasiswa', npm='2606887885', sso_role='staff'), 3600)
+        self.sign_in('staff.mhs')
+        profile = self.client.get('/api/auth/me').json()['data']
+        self.assertEqual(profile['role'], 'mahasiswa')
+        self.assertEqual(self.call('PUT', f'/classes/{self.other}/enrollment')['data']['status'], 'enrolled')
+        self.assertEqual([c['id'] for c in self.call('GET', '/classes')['data']], [self.other])
+        self.sign_in('admin')
+        self.call('PUT', f'/quizzes/{other_quiz}/grades/2606887885', {'score': '45.5', 'expected_version': 0})
+        self.call('PUT', f'/quizzes/{other_quiz}/publication', {'published': True, 'expected_version': 1})
+        self.sign_in('staff.mhs')
+        grades = self.call('GET', '/me/grades')['data']
+        self.assertEqual(len(grades), 1)
+        self.assertEqual(grades[0]['score'], '45.5')
 
 
 if __name__ == '__main__':

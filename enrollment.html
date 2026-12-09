@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendaftaran &amp; Akademik | PaChill</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dashboard-body" data-page="enrollment">
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <div class="sidebar-logo">Pa<span>Chill.</span></div>
+            <p class="sidebar-label">MENU UTAMA</p>
+
+            <nav class="sidebar-menu">
+                <a href="student-dashboard.html" class="menu-item">
+                    <span>▦</span> Dashboard
+                </a>
+                <a href="kuis.html" class="menu-item">
+                    <span>▣</span> Kuis
+                </a>
+                <a href="materi.html" class="menu-item">
+                    <span>📚</span> Materi
+                </a>
+                <a href="enrollment.html" class="menu-item active">
+                    <span>📝</span> Pendaftaran
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="account.html" class="menu-item">
+                    <span>⚙</span> Profil
+                </a>
+                <a href="index.html" class="menu-item logout-item" onclick="logout(); return false;">
+                    <span>↪</span> Keluar
+                </a>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="topbar-label">STUDENT PORTAL</p>
+                    <h2>Pendaftaran &amp; Akademik</h2>
+                </div>
+
+                <div class="student-profile">
+                    <div class="profile-avatar">S</div>
+                    <div>
+                        <h4>Mahasiswa</h4>
+                        <p>Fasilkom UI</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="page-intro">
+                <a href="student-dashboard.html">← Kembali ke Dashboard</a>
+                <h1>Pendaftaran Kelas &amp; Pengajuan ASDOS</h1>
+                <p>
+                    Telusuri kelas yang pendaftarannya sedang dibuka, daftar sebagai mahasiswa,
+                    atau ajukan diri sebagai asisten dosen.
+                </p>
+            </section>
+
+            <div id="portal-status"></div>
+
+            <!-- KATALOG PENDAFTARAN -->
+            <section class="course-section">
+                <div class="portal-card">
+                    <h3>Filter Kelas Terbuka</h3>
+                    <form id="enrollment-filter-form" class="portal-form">
+                        <div class="form-row form-row-3">
+                            <label class="form-field">
+                                <span>Program Studi</span>
+                                <select id="filter-program">
+                                    <option value="">Semua Program</option>
+                                </select>
+                            </label>
+                            <label class="form-field">
+                                <span>Semester</span>
+                                <select id="filter-semester">
+                                    <option value="">Semua Semester</option>
+                                </select>
+                            </label>
+                            <label class="form-field">
+                                <span>Cari Mata Kuliah / Kode</span>
+                                <input type="text" id="filter-query" maxlength="150" placeholder="Contoh: Pemrograman atau CSGE601020">
+                            </label>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="portal-btn portal-btn-primary">Terapkan Filter</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="subject-grid" id="enrollment-grid"></div>
+                <div class="empty-state" id="enrollment-empty" hidden></div>
+            </section>
+
+            <!-- RIWAYAT PENGAJUAN ASDOS -->
+            <section class="course-section">
+                <div class="portal-card">
+                    <h3>Riwayat Pengajuan ASDOS Saya</h3>
+                    <p class="muted-text">Pantau status pengajuan asisten dosen yang pernah kamu kirimkan.</p>
+                    <div class="table-wrap" id="my-applications-wrap"></div>
+                </div>
+            </section>
+
+            <!-- PANEL ADMIN AKADEMIK -->
+            <section class="course-section" id="admin-academic-panel" hidden>
+                <div class="section-heading">
+                    <div>
+                        <h2>Panel Pengelola Akademik (Admin)</h2>
+                        <p>Buat semester, buka kelas baru, atur pendaftaran, dan tinjau pengajuan ASDOS.</p>
+                    </div>
+                </div>
+
+                <div class="portal-card">
+                    <div class="card-header-row">
+                        <div>
+                            <h3>Tinjau Pengajuan ASDOS</h3>
+                            <p class="muted-text">Setujui atau tolak pendaftaran calon asisten dosen per kelas.</p>
+                        </div>
+                        <label class="inline-select">
+                            <span>Status:</span>
+                            <select id="admin-app-status">
+                                <option value="pending">Pending</option>
+                                <option value="approved">Approved</option>
+                                <option value="rejected">Rejected</option>
+                                <option value="revoked">Revoked</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="table-wrap" id="admin-applications-wrap"></div>
+                </div>
+
+                <div class="portal-grid-2">
+                    <div class="portal-card">
+                        <h3>Buat Semester Baru</h3>
+                        <form id="create-semester-form" class="portal-form">
+                            <div class="form-row">
+                                <label class="form-field">
+                                    <span>Tahun Mulai</span>
+                                    <input type="number" id="semester-year" min="2000" max="2200" value="2026" required>
+                                </label>
+                                <label class="form-field">
+                                    <span>Term</span>
+                                    <select id="semester-term" required>
+                                        <option value="ganjil">Ganjil</option>
+                                        <option value="genap">Genap</option>
+                                        <option value="pendek">Pendek</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="portal-btn portal-btn-primary">Tambah Semester</button>
+                            </div>
+                        </form>
+                        <hr class="portal-divider">
+                        <h4>Semester Tersedia</h4>
+                        <div id="semesters-list-wrap"></div>
+                    </div>
+
+                    <div class="portal-card">
+                        <h3>Buat Kelas Baru</h3>
+                        <form id="create-class-form" class="portal-form">
+                            <div class="form-row">
+                                <label class="form-field">
+                                    <span>Program Studi</span>
+                                    <select id="class-program" required></select>
+                                </label>
+                                <label class="form-field">
+                                    <span>Semester</span>
+                                    <select id="class-semester" required></select>
+                                </label>
+                            </div>
+                            <label class="form-field">
+                                <span>Mata Kuliah</span>
+                                <select id="class-course" required></select>
+                            </label>
+                            <div class="form-row">
+                                <label class="form-field">
+                                    <span>Label Kelas</span>
+                                    <input type="text" id="class-label" maxlength="40" placeholder="Contoh: E" required>
+                                </label>
+                                <label class="checkbox-field">
+                                    <input type="checkbox" id="class-reg-open" checked>
+                                    <span>Buka pendaftaran langsung</span>
+                                </label>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="portal-btn portal-btn-primary">Buat Kelas</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="portal-card">
+                    <h3>Daftar Semua Kelas</h3>
+                    <p class="muted-text">Buka/tutup pendaftaran kelas atau masuk ke halaman pengelolaan roster &amp; nilai.</p>
+                    <div class="table-wrap" id="admin-classes-wrap"></div>
+                </div>
+            </section>
+
+            <footer class="dashboard-footer">
+                © 2026 PaChill — Made for Fasilkom UI
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="portal.js"></script>
+</body>
+</html>

@@ -124,9 +124,15 @@ class Store:
         elif user["sso_role"] == "mahasiswa":
             role, source = "mahasiswa", "sso"
         else:
-            role, source = "unassigned", "unrecognized_sso_role"
+            role, source = "mahasiswa", "sso_default"
         profile.update(role=role, role_source=source, course_ids=courses, class_ids=class_ids)
         return profile
+
+    def can_claim_admin(self):
+        if self.admin_sso_username:
+            return False
+        with self.connect() as db:
+            return db.execute("SELECT 1 FROM admins LIMIT 1").fetchone() is None
 
     def create_admin_code(self):
         if self.admin_sso_username:

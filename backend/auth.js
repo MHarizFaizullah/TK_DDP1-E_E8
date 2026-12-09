@@ -1,9 +1,10 @@
 let csrfToken = "";
 const $ = (id) => document.getElementById(id);
 const explain = {
-  admin: "Admin aplikasi diaktifkan dengan kode khusus setelah login SSO.",
+  admin_config: "Admin aplikasi ditetapkan melalui konfigurasi server (ADMIN_SSO_USERNAME).",
+  special_code: "Admin aplikasi diaktifkan dengan kode khusus setelah login SSO.",
   asdos: "Identitas diverifikasi SSO; penugasan asdos dan mata kuliah ditetapkan admin aplikasi.",
-  mahasiswa: "Role mahasiswa berasal dari atribut peran_user milik SSO UI.",
+  mahasiswa: "Akun SSO UI terverifikasi otomatis mendapat role default mahasiswa; staff tidak otomatis dianggap asdos.",
   unassigned: "SSO berhasil, tetapi role ini belum memiliki hak akses akademik. Hubungi admin. Staff tidak otomatis dianggap asdos."
 };
 async function api(path, method = "GET", body) {
@@ -17,17 +18,27 @@ async function api(path, method = "GET", body) {
   return data;
 }
 async function load() {
-  const {data: user, csrf_token} = await api("/api/auth/me");
+  const {data: user, csrf_token, admin_claim_enabled} = await api("/api/auth/me");
   csrfToken = csrf_token;
   $("identity").textContent = user.name;
   $("profile").replaceChildren();
-  for (const [label, value] of [["Username", user.username], ["NPM", user.npm || "Tidak tersedia"], ["Role aplikasi", user.role], ["Role dari SSO", user.sso_role || "Tidak tersedia"], ["Mata kuliah tugas", user.course_ids.join(", ") || "—"]]) {
+  const classIds = Array.isArray(user.class_ids) && user.class_ids.length ? user.class_ids.join(", ") : "—";
+  const courseIds = Array.isArray(user.course_ids) && user.course_ids.length ? user.course_ids.join(", ") : "—";
+  for (const [label, value] of [
+    ["Username", user.username],
+    ["NPM", user.npm || "Tidak tersedia"],
+    ["Role aplikasi", user.role],
+    ["Role dari SSO", user.sso_role || "Tidak tersedia"],
+    ["ID kelas tugas (asdos)", classIds],
+    ["Mata kuliah tugas (legacy)", courseIds]
+  ]) {
     const dt = document.createElement("dt"), dd = document.createElement("dd");
     dt.textContent = label; dd.textContent = value;
     $("profile").append(dt, dd);
   }
-  $("role-explanation").textContent = explain[user.role];
-  $("claim-panel").hidden = user.role === "admin";
+  const explainKey = user.role === "admin" ? (user.role_source === "admin_config" ? "admin_config" : "special_code") : user.role;
+  $("role-explanation").textContent = explain[explainKey] || "";
+  $("claim-panel").hidden = user.role === "admin" || !admin_claim_enabled;
   $("admin-panel").hidden = user.role !== "admin";
   if (user.role === "admin") {
     const {data} = await api("/api/admin/asdos");

@@ -66,11 +66,12 @@ semua respons. Jangan merender `title` atau `original_name` sebagai HTML mentah.
 
 Penyimpanan: file ada di `backend/data/resources/` (sudah masuk `.gitignore`
 lewat `backend/data/`), metadata di tabel `academic_resources` pada database
-yang sama. Lokasi folder bisa diubah dengan env `RESOURCES_DIR`. Tabel dibuat
-otomatis pada permintaan pertama.
+yang sama. Lokasi folder bisa diubah dengan env `RESOURCES_DIR` (dikelola
+melalui `backend/settings.py`).
 
-## Cara memasang
+## Integrasi di aplikasi
 
-1. Salin `backend/resources_api.py` dan `backend/tests/test_resources.py`.
-2. Terapkan `main.py.patch` (dua baris: import dan `include_router`).
-3. Jalankan `python -m unittest discover -s tests` dari folder `backend`.
+Router resource sudah terpasang di `backend/main.py` pada prefix `/api/resources`,
+dan tabel `academic_resources` diinisialisasi otomatis saat startup aplikasi
+melalui `init_resources_schema(academic)` di `lifespan`. Untuk verifikasi,
+jalankan `python -m unittest discover -s tests` dari folder `backend`.

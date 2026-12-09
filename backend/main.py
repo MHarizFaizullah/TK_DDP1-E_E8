@@ -11,7 +11,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from auth_store import Store, digest
 from academic_store import AcademicStore
 from academic_api import create_academic_router
-from resources_api import create_resources_router
+from resources_api import create_resources_router, init_resources_schema
 from settings import load_config
 from ui_cas import InvalidTicket, SSOUnavailable, verify_ticket
 
@@ -52,8 +52,8 @@ def create_app(config=None):
     academic = AcademicStore(store)
     # Publish specific frontend files, never the repository directory itself.
     pages = {name: config.frontend / name for name in (
-        "index.html", "login.html", "script.js", "style.css",
-        "student-dashboard.html", "kuis.html", "materi.html",
+        "index.html", "login.html", "script.js", "portal.js", "style.css",
+        "student-dashboard.html", "kuis.html", "materi.html", "kelas.html", "enrollment.html",
         "assets/pachill.png", "assets/pachill.jpeg",
     )}
     pages.update({"account.html": Path(__file__).with_name("account.html"),
@@ -66,6 +66,7 @@ def create_app(config=None):
     async def lifespan(app):
         store.init()
         academic.init()
+        init_resources_schema(academic)
         yield
 
     app = FastAPI(title="Academic Hub", lifespan=lifespan, redoc_url=None)
@@ -89,11 +90,6 @@ def create_app(config=None):
                 response = JSONResponse({"detail": "Login SSO diperlukan."}, 401)
             else:
                 response = RedirectResponse("/login.html?" + urlencode({"next": safe_next(path + ("?" + request.url.query if request.url.query else ""))}), 303)
-        elif not public and request.state.user and request.state.user["role"] == "unassigned" and path not in {
-            "/student-dashboard.html", "/account.html", "/auth.js", "/auth.css", "/api/auth/me", "/api/auth/admin/claim",
-            "/api/auth/logout", "/auth/login", "/auth/callback", "/health",
-        }:
-            response = JSONResponse({"detail": "Role SSO belum memiliki hak akses aplikasi. Hubungi admin."}, 403)
         elif not public and request.method not in {"GET", "HEAD", "OPTIONS"}:
             supplied = request.headers.get("X-CSRF-Token", "")
             origin = request.headers.get("Origin")
@@ -146,7 +142,11 @@ def create_app(config=None):
 
     @app.get("/api/auth/me")
     def me(request: Request, user=Depends(current_user)):
-        return {"data": user, "csrf_token": request.state.session["csrf"]}
+        return {
+            "data": user,
+            "csrf_token": request.state.session["csrf"],
+            "admin_claim_enabled": store.can_claim_admin(),
+        }
 
     @app.post("/api/auth/logout")
     def logout(request: Request, user=Depends(current_user)):
@@ -196,7 +196,7 @@ def create_app(config=None):
         return {"allowed": True, "course_id": course_id}
 
     app.include_router(create_academic_router(academic, current_user, admin_user))
-    app.include_router(create_resources_router(academic, current_user))
+    app.include_router(create_resources_router(academic, current_user, files_dir=config.effective_resources_dir))
     @app.get("/", include_in_schema=False)
     def landing():
         return FileResponse(pages["index.html"])
