@@ -1,5 +1,8 @@
 # PaChill — Arsip Akademik
-
+KEL E8 DDP 1 E
+1. Faiz Hajid Sayuti - 2606748250
+2. Arga Subastian Sinaga - 2606858935
+3. Muhammad Hariz Faizullah - 2606888093
 PaChill adalah proyek DDP1 untuk lingkungan Fasilkom Universitas Indonesia. Aplikasi menyediakan halaman materi dan arsip kuis, autentikasi SSO UI, serta API untuk mengelola katalog mata kuliah, semester, kelas, daftar mahasiswa, dan nilai kuis.
 
 Frontend menggunakan HTML, CSS, dan JavaScript. FastAPI melayani halaman dan API dari origin yang sama. SQLite menyimpan sesi, penugasan, dan data akademik.
