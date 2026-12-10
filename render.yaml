@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: pachill-api
+    runtime: python
+    plan: free
+    region: singapore
+    branch: codex/firebase-free
+    autoDeployTrigger: 'off'
+    buildCommand: python -m pip install -r backend/requirements.txt
+    startCommand: >-
+      test -n "$DATABASE_URL" &&
+      APP_ORIGIN="$RENDER_EXTERNAL_URL" python -B -m uvicorn --app-dir backend
+      main:app --host 0.0.0.0 --port "$PORT" --no-access-log
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.14
+      - key: WEB_ORIGIN
+        value: https://pachill.web.app
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_SSO_USERNAME
+        sync: false

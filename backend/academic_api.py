@@ -2,7 +2,6 @@
 from datetime import datetime, timezone
 from decimal import Decimal
 import re
-import sqlite3
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -11,6 +10,7 @@ from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from academic_store import rows
+from database import INTEGRITY_ERRORS
 from roster_import import MAX_BYTES, parse_roster, student_record
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
@@ -176,14 +176,15 @@ def create_academic_router(store, current_user, admin_user):
     @router.get('/semesters')
     def semesters(user=Depends(current_user)):
         with store.transaction() as db:
-            return {'data': rows(db.execute('SELECT *, printf("%d/%d",start_year,start_year+1) AS academic_year FROM academic_semesters ORDER BY start_year DESC,id DESC'))}
+            return {'data': rows(db.execute("SELECT *, CAST(start_year AS TEXT) || '/' || CAST(start_year+1 AS TEXT) AS academic_year FROM academic_semesters ORDER BY start_year DESC,id DESC"))}
 
     @router.post('/semesters', status_code=201)
     def add_semester(payload: SemesterInput, user=Depends(admin_user)):
         with store.transaction() as db:
             try:
-                semester_id = db.execute('INSERT INTO academic_semesters(start_year,term) VALUES (?,?)', (payload.start_year, payload.term)).lastrowid
-            except sqlite3.IntegrityError:
+                semester_id = db.execute('INSERT INTO academic_semesters(start_year,term) VALUES (?,?) RETURNING id',
+                                         (payload.start_year, payload.term)).fetchone()['id']
+            except INTEGRITY_ERRORS:
                 raise HTTPException(409, 'Semester tersebut sudah ada.')
         return {'data': {'id': semester_id, **payload.model_dump()}}
 
@@ -221,8 +222,8 @@ def create_academic_router(store, current_user, admin_user):
                 LEFT JOIN academic_enrollments e ON e.class_id=c.id AND e.npm=:npm
                 LEFT JOIN academic_assignments a ON a.class_id=c.id AND a.username=:username
                 LEFT JOIN academic_asdos_applications r ON r.class_id=c.id AND r.username=:username
-                WHERE (:semester_id IS NULL OR c.semester_id=:semester_id)
-                    AND (:program_id IS NULL OR c.program_id=:program_id)
+                WHERE c.semester_id=COALESCE(:semester_id,c.semester_id)
+                    AND c.program_id=COALESCE(:program_id,c.program_id)
                     AND (instr(lower(k.name),:q)>0 OR instr(lower(c.course_code),:q)>0)
                 ORDER BY s.start_year DESC,s.id DESC,k.name,c.label,c.id''',
                 dict(npm=npm, username=user['username'], semester_id=semester_id, program_id=program_id, q=q.strip().lower())))
@@ -236,8 +237,9 @@ def create_academic_router(store, current_user, admin_user):
             if not db.execute('SELECT 1 FROM academic_curricula WHERE program_id=? AND course_code=?', (payload.program_id, payload.course_code)).fetchone():
                 raise HTTPException(422, 'Mata kuliah belum terdaftar pada program ini.')
             try:
-                class_id = db.execute('INSERT INTO academic_classes(course_code,semester_id,program_id,label) VALUES (:course_code,:semester_id,:program_id,:label)', payload.model_dump()).lastrowid
-            except sqlite3.IntegrityError:
+                class_id = db.execute('INSERT INTO academic_classes(course_code,semester_id,program_id,label) VALUES (:course_code,:semester_id,:program_id,:label) RETURNING id',
+                                      payload.model_dump()).fetchone()['id']
+            except INTEGRITY_ERRORS:
                 raise HTTPException(409, 'Kelas tersebut sudah ada.')
             if payload.registration_open:
                 db.execute('INSERT INTO academic_open_registrations VALUES (?)', (class_id,))
@@ -248,7 +250,7 @@ def create_academic_router(store, current_user, admin_user):
         with store.transaction() as db:
             class_access(db, class_id, user)
             if payload.open:
-                db.execute('INSERT OR IGNORE INTO academic_open_registrations VALUES (?)', (class_id,))
+                db.execute('INSERT INTO academic_open_registrations VALUES (?) ON CONFLICT DO NOTHING', (class_id,))
             else:
                 db.execute('DELETE FROM academic_open_registrations WHERE class_id=?', (class_id,))
         return {'data': {'class_id': class_id, 'open': payload.open}}
@@ -285,7 +287,7 @@ def create_academic_router(store, current_user, admin_user):
             if not is_open:
                 raise HTTPException(409, 'Pendaftaran kelas ditutup.')
             application_id = db.execute('''INSERT INTO academic_asdos_applications(class_id,username,status,submitted_at)
-                VALUES (?,?,'pending',?)''', (class_id, username, now())).lastrowid
+                VALUES (?,?,'pending',?) RETURNING id''', (class_id, username, now())).fetchone()['id']
             return {'data': dict(db.execute('SELECT * FROM academic_asdos_applications WHERE id=?', (application_id,)).fetchone())}
 
     @router.get('/me/asdos-applications')
@@ -312,7 +314,7 @@ def create_academic_router(store, current_user, admin_user):
             if application['status'] != 'pending':
                 raise HTTPException(409, 'Pendaftaran asdos sudah diproses.')
             if payload.status == 'approved':
-                db.execute('INSERT OR IGNORE INTO academic_assignments VALUES (?,?)',
+                db.execute('INSERT INTO academic_assignments VALUES (?,?) ON CONFLICT DO NOTHING',
                            (application['class_id'], application['username']))
             set_application_status(db, application_id, payload.status, user['username'])
             return {'data': dict(db.execute('SELECT * FROM academic_asdos_applications WHERE id=?', (application_id,)).fetchone())}
@@ -341,7 +343,7 @@ def create_academic_router(store, current_user, admin_user):
             class_access(db, class_id, user)
             if not db.execute('SELECT 1 FROM users WHERE username=?', (username,)).fetchone():
                 raise HTTPException(404, 'Pengguna harus login SSO setidaknya sekali sebelum ditugaskan.')
-            db.execute('INSERT OR IGNORE INTO academic_assignments VALUES (?,?)', (class_id, username))
+            db.execute('INSERT INTO academic_assignments VALUES (?,?) ON CONFLICT DO NOTHING', (class_id, username))
             application = db.execute('SELECT id FROM academic_asdos_applications WHERE class_id=? AND username=? AND status<>?',
                                      (class_id, username, 'approved')).fetchone()
             if application:
@@ -405,8 +407,8 @@ def create_academic_router(store, current_user, admin_user):
     def add_quiz(class_id: int, payload: QuizInput, user=Depends(current_user)):
         with store.transaction() as db:
             class_access(db, class_id, user, manage=True)
-            quiz_id = db.execute('INSERT INTO academic_quizzes(class_id,title,max_score,created_by) VALUES (?,?,?,?)',
-                                 (class_id, payload.title, str(payload.max_score), user['username'])).lastrowid
+            quiz_id = db.execute('INSERT INTO academic_quizzes(class_id,title,max_score,created_by) VALUES (?,?,?,?) RETURNING id',
+                                 (class_id, payload.title, str(payload.max_score), user['username'])).fetchone()['id']
             return {'data': dict(db.execute('SELECT * FROM academic_quizzes WHERE id=?', (quiz_id,)).fetchone())}
 
     @router.get('/classes/{class_id}/quizzes')

@@ -9,7 +9,7 @@ def main():
     parser.add_argument("command", choices=["create-admin-code"])
     args = parser.parse_args()
     config = load_config()
-    store = Store(config.database, config.admin_sso_username)
+    store = Store(config.database, config.admin_sso_username, config.database_url)
     store.init()
     try:
         code = store.create_admin_code()

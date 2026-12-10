@@ -35,11 +35,19 @@
                 target: "_blank",
                 rel: "noopener noreferrer",
                 className: "portal-btn portal-btn-ghost portal-btn-sm",
+                onclick: window.PaChillWeb && ((event) => {
+                    event.preventDefault();
+                    window.PaChillWeb.openResource(item, true).catch(error => showError(error.message));
+                }),
             }, "Pratinjau"));
         }
         wrap.append(el("a", {
             href: item.download_url,
             className: "portal-btn portal-btn-secondary portal-btn-sm",
+            onclick: window.PaChillWeb && ((event) => {
+                event.preventDefault();
+                window.PaChillWeb.openResource(item, false).catch(error => showError(error.message));
+            }),
         }, "Unduh"));
         return wrap;
     }

@@ -6,7 +6,7 @@ course-wide assignment grants access to these class-scoped tables.
 from contextlib import contextmanager
 import json
 from pathlib import Path
-import sqlite3
+from database import create_tables
 
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS academic_programs (
@@ -93,24 +93,22 @@ class AcademicStore:
 
     def init(self):
         with self.transaction() as db:
-            db.executescript(SCHEMA)
+            create_tables(db, SCHEMA)
             source = Path(__file__).with_name('course_catalog.json')
             catalogue = json.loads(source.read_text(encoding='utf-8'))
             for program in catalogue['programs']:
-                db.execute('INSERT OR IGNORE INTO academic_programs VALUES (?,?)',
+                db.execute('INSERT INTO academic_programs VALUES (?,?) ON CONFLICT DO NOTHING',
                            (program['id'], program['name']))
                 for course in program['courses']:
-                    db.execute('INSERT OR IGNORE INTO academic_courses VALUES (?,?)',
+                    db.execute('INSERT INTO academic_courses VALUES (?,?) ON CONFLICT DO NOTHING',
                                (course['code'], course['name']))
-                    db.execute('INSERT OR IGNORE INTO academic_curricula VALUES (?,?,?,?,?,?)',
+                    db.execute('INSERT INTO academic_curricula VALUES (?,?,?,?,?,?) ON CONFLICT DO NOTHING',
                                (program['id'], course['code'], course['name'], course['credits'],
                                 int(course['elective']), program['source_url']))
 
     @contextmanager
     def transaction(self):
-        with self.auth.connect() as db:
-            db.execute('PRAGMA foreign_keys=ON')
-            db.execute('BEGIN IMMEDIATE')
+        with self.auth.connect(write=True) as db:
             yield db
 
 

@@ -14,6 +14,8 @@ load_dotenv(BASE_DIR / ".env")
 class Config:
     origin: str = "http://127.0.0.1:8000"
     database: Path = BASE_DIR / "data" / "auth.sqlite3"
+    database_url: str = ""
+    web_origin: str = ""
     resources_dir: Path | None = None
     frontend: Path = BASE_DIR.parent
     cookie_name: str = "academic_hub_session"
@@ -31,6 +33,16 @@ class Config:
                     parts.scheme == "http" and parts.hostname in {"127.0.0.1", "localhost"}
                 ))):
             raise ValueError("APP_ORIGIN harus origin HTTPS; HTTP hanya untuk localhost/127.0.0.1.")
+        if self.web_origin:
+            web = urlsplit(self.web_origin)
+            if (web.scheme != "https" or not web.hostname or web.username or web.password
+                    or web.path or web.query or web.fragment or self.web_origin == self.origin
+                    or parts.scheme != "https"):
+                raise ValueError("WEB_ORIGIN harus origin HTTPS frontend yang berbeda dari APP_ORIGIN.")
+            if not self.admin_sso_username:
+                raise ValueError("Tetapkan ADMIN_SSO_USERNAME untuk deployment dengan WEB_ORIGIN.")
+        if self.database_url and urlsplit(self.database_url).scheme not in {"postgresql", "postgres"}:
+            raise ValueError("DATABASE_URL harus URL koneksi PostgreSQL.")
 
     @property
     def secure_cookie(self):
@@ -46,6 +58,8 @@ def load_config():
     return Config(
         origin=os.getenv("APP_ORIGIN", "http://127.0.0.1:8000").rstrip("/"),
         database=Path(os.getenv("AUTH_DATABASE", str(BASE_DIR / "data" / "auth.sqlite3"))),
+        database_url=os.getenv("DATABASE_URL", "").strip(),
+        web_origin=os.getenv("WEB_ORIGIN", "").strip().rstrip("/"),
         resources_dir=Path(resources) if resources else None,
         admin_sso_username=os.getenv("ADMIN_SSO_USERNAME", "").strip().lower(),
     )

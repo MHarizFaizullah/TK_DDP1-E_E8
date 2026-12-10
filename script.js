@@ -2,12 +2,17 @@
 let csrfToken = "";
 let sessionCache = null;
 let sessionPromise = null;
+const apiRequest = window.PaChillWeb ? window.PaChillWeb.apiRequest : window.fetch.bind(window);
 
 function loginSSO() {
     const requested = new URLSearchParams(location.search).get("next");
     const target = requested && requested.startsWith("/") && !requested.startsWith("//")
         ? requested : "/student-dashboard.html";
-    location.assign("/auth/login?next=" + encodeURIComponent(target));
+    if (window.PaChillWeb) {
+        window.PaChillWeb.begin(target).catch(error => showError(error.message));
+    } else {
+        location.assign("/auth/login?next=" + encodeURIComponent(target));
+    }
 }
 
 // Compatibility for the old role page: a choice cannot grant permissions.
@@ -43,7 +48,7 @@ async function getSession(force = false) {
     if (!force && sessionPromise) return sessionPromise;
 
     sessionPromise = (async () => {
-        const response = await fetch("/api/auth/me", { credentials: "same-origin" });
+        const response = await apiRequest("/api/auth/me", { credentials: "same-origin" });
         if (response.status === 401) {
             const nextPath = location.pathname + location.search;
             location.assign("/login.html?next=" + encodeURIComponent(nextPath));
@@ -87,7 +92,7 @@ async function apiFetch(path, options = {}) {
         body = JSON.stringify(body);
     }
 
-    const response = await fetch(path, {
+    const response = await apiRequest(path, {
         method,
         headers,
         body,
@@ -114,7 +119,7 @@ async function apiFetch(path, options = {}) {
 
 async function uploadRawFile(path, file) {
     if (!csrfToken) await getSession();
-    const response = await fetch(path, {
+    const response = await apiRequest(path, {
         method: "POST",
         credentials: "same-origin",
         headers: {
@@ -225,7 +230,7 @@ async function logout() {
     try {
         // Refresh CSRF in case an admin activation rotated the session in another tab.
         await getSession(true);
-        const response = await fetch("/api/auth/logout", {
+        const response = await apiRequest("/api/auth/logout", {
             method: "POST",
             credentials: "same-origin",
             headers: { "X-CSRF-Token": csrfToken },
@@ -233,6 +238,7 @@ async function logout() {
         const result = await response.json();
         if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "Logout gagal. Coba lagi.");
         sessionCache = null;
+        window.PaChillWeb?.clear();
         location.assign(result.logout_url);
     } catch (error) {
         showError(error.message);
@@ -256,6 +262,9 @@ window.PaChill = {
 
 document.addEventListener("DOMContentLoaded", async () => {
     // Public landing/login pages do not initiate SSO or require an existing session.
+    if (window.PaChillWeb) {
+        window.PaChillWeb.finish().catch(error => showError(error.message));
+    }
     localStorage.removeItem("selectedRole");
     const roleElement = document.getElementById("selectedRole");
     if (roleElement) roleElement.textContent = "Akun SSO Universitas Indonesia";

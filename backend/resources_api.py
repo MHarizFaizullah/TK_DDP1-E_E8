@@ -10,16 +10,17 @@ import hashlib
 import os
 from pathlib import Path
 import re
-import sqlite3
 from typing import Literal
 import uuid
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.security import APIKeyHeader
 
 from academic_api import class_access, own_npm, quiz_access
 from academic_store import rows
+from database import INTEGRITY_ERRORS, create_tables
 
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS academic_resources (
@@ -37,6 +38,10 @@ CREATE TABLE IF NOT EXISTS academic_resources (
  UNIQUE(quiz_id,npm)
 );
 CREATE INDEX IF NOT EXISTS academic_resources_class ON academic_resources(class_id,kind);
+CREATE TABLE IF NOT EXISTS academic_resource_contents (
+ resource_id INTEGER PRIMARY KEY REFERENCES academic_resources(id) ON DELETE CASCADE,
+ content BLOB NOT NULL
+);
 '''
 
 OOXML = 'application/vnd.openxmlformats-officedocument'
@@ -86,9 +91,10 @@ def save_file(directory, data, filename, allowed):
     mime, magic = FILE_TYPES[ext]
     if not data.startswith(magic):
         raise HTTPException(422, 'Isi file tidak sesuai dengan ekstensinya.')
-    directory.mkdir(parents=True, exist_ok=True)
     stored = uuid.uuid4().hex + ext
-    (directory / stored).write_bytes(data)
+    if directory is not None:
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / stored).write_bytes(data)
     return dict(original_name=name, stored_name=stored, mime_type=mime,
                 size_bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
 
@@ -102,32 +108,36 @@ def public(row):
 def init_resources_schema(store):
     """Siapkan tabel metadata file akademik saat startup aplikasi."""
     with store.transaction() as db:
-        db.executescript(SCHEMA)
+        create_tables(db, SCHEMA)
 
 
 def create_resources_router(store, current_user, files_dir=None):
-    directory = Path(files_dir or os.getenv('RESOURCES_DIR') or store.auth.path.parent / 'resources')
+    directory = None if store.auth.database_url else Path(files_dir or os.getenv('RESOURCES_DIR') or store.auth.path.parent / 'resources')
 
     router = APIRouter(prefix='/api/resources', tags=['Resource file'], dependencies=[
         Depends(APIKeyHeader(name='X-CSRF-Token', scheme_name='CSRF', auto_error=False))])
 
-    def insert(saved, user, **fields):
+    def insert(saved, user, data, **fields):
         values = dict(fields, **saved, uploaded_by=user['username'],
                       created_at=datetime.now(timezone.utc).isoformat())
         try:
             with store.transaction() as db:
                 columns = ','.join(values)  # nama kolom dari kode ini, nilai lewat placeholder
                 marks = ','.join('?' * len(values))
-                new_id = db.execute(f'INSERT INTO academic_resources({columns}) VALUES ({marks})',
-                                    tuple(values.values())).lastrowid
+                new_id = db.execute(f'INSERT INTO academic_resources({columns}) VALUES ({marks}) RETURNING id',
+                                    tuple(values.values())).fetchone()['id']
+                if directory is None:
+                    db.execute('INSERT INTO academic_resource_contents VALUES (?,?)', (new_id, data))
                 return dict(db.execute('SELECT * FROM academic_resources WHERE id=?', (new_id,)).fetchone())
-        except sqlite3.IntegrityError as error:
-            (directory / saved['stored_name']).unlink(missing_ok=True)
-            if 'UNIQUE' in str(error):
+        except INTEGRITY_ERRORS as error:
+            if directory is not None:
+                (directory / saved['stored_name']).unlink(missing_ok=True)
+            if 'UNIQUE' in str(error) or getattr(error, 'sqlstate', None) == '23505':
                 raise HTTPException(409, 'Scan untuk mahasiswa dan kuis ini sudah ada. Hapus dulu jika ingin menggantinya.')
             raise HTTPException(404, 'Kelas atau kuis tidak ditemukan.')
         except Exception:
-            (directory / saved['stored_name']).unlink(missing_ok=True)
+            if directory is not None:
+                (directory / saved['stored_name']).unlink(missing_ok=True)
             raise
 
     def load(resource_id, user, manage=False):
@@ -176,7 +186,7 @@ def create_resources_router(store, current_user, files_dir=None):
             class_access(db, class_id, user, manage=True)
         data = await read_body(request, MAX_MATERIAL)
         saved = save_file(directory, data, filename, MATERIAL_EXT)
-        return {'data': public(insert(saved, user, class_id=class_id, kind='materi', title=title))}
+        return {'data': public(insert(saved, user, data, class_id=class_id, kind='materi', title=title))}
 
     @router.post('/quizzes/{quiz_id}/scans', status_code=201)
     async def upload_scan(quiz_id: int, request: Request, npm: str = Query(pattern=r'^[0-9]{5,20}$'),
@@ -188,17 +198,26 @@ def create_resources_router(store, current_user, files_dir=None):
                 raise HTTPException(422, 'NPM bukan mahasiswa aktif di kelas ini.')
         data = await read_body(request, MAX_SCAN)
         saved = save_file(directory, data, filename, SCAN_EXT)
-        row = insert(saved, user, class_id=quiz['class_id'], kind='scan_kuis',
+        row = insert(saved, user, data, class_id=quiz['class_id'], kind='scan_kuis',
                      title='Scan ' + quiz['title'], quiz_id=quiz_id, npm=npm)
         return {'data': public(row)}
 
     @router.get('/{resource_id}/download')
     def download(resource_id: int, inline: bool = False, user=Depends(current_user)):
         row = load(resource_id, user)
+        disposition = 'inline' if inline and row['mime_type'] in INLINE_OK else 'attachment'
+        if directory is None:
+            with store.transaction() as db:
+                file = db.execute('SELECT content FROM academic_resource_contents WHERE resource_id=?',
+                                  (resource_id,)).fetchone()
+            if file is None:
+                raise HTTPException(404, 'File tidak ditemukan di penyimpanan.')
+            filename = quote(row['original_name'], safe='')
+            return Response(file['content'], media_type=row['mime_type'],
+                            headers={'Content-Disposition': f"{disposition}; filename*=UTF-8''{filename}"})
         path = directory / row['stored_name']
         if not path.is_file():
             raise HTTPException(404, 'File tidak ditemukan di penyimpanan.')
-        disposition = 'inline' if inline and row['mime_type'] in INLINE_OK else 'attachment'
         return FileResponse(path, media_type=row['mime_type'], filename=row['original_name'],
                             content_disposition_type=disposition)
 
@@ -207,7 +226,8 @@ def create_resources_router(store, current_user, files_dir=None):
         row = load(resource_id, user, manage=True)
         with store.transaction() as db:
             db.execute('DELETE FROM academic_resources WHERE id=?', (resource_id,))
-        (directory / row['stored_name']).unlink(missing_ok=True)
+        if directory is not None:
+            (directory / row['stored_name']).unlink(missing_ok=True)
         return {'data': {'id': resource_id, 'deleted': True}}
 
     return router

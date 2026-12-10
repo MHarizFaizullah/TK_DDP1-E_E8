@@ -9,3 +9,6 @@ backend/.env
 backend/data/
 backend/ADMIN_SETUP_CODE.txt
 backend/.auth-backup/
+deploy/public/
+deploy/.firebase/
+deploy/firebase-debug.log

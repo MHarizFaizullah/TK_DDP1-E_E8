@@ -5,7 +5,7 @@ KEL E8 DDP 1 E
 3. Muhammad Hariz Faizullah - 2606888093
 PaChill adalah proyek DDP1 untuk lingkungan Fasilkom Universitas Indonesia. Aplikasi menyediakan halaman materi dan arsip kuis, autentikasi SSO UI, serta API untuk mengelola katalog mata kuliah, semester, kelas, daftar mahasiswa, dan nilai kuis.
 
-Frontend menggunakan HTML, CSS, dan JavaScript. FastAPI melayani halaman dan API dari origin yang sama. SQLite menyimpan sesi, penugasan, dan data akademik.
+Frontend menggunakan HTML, CSS, dan JavaScript. Pada pengembangan lokal, FastAPI melayani halaman dan API dari origin yang sama. SQLite menyimpan sesi, penugasan, dan data akademik secara lokal.
 
 ## Menjalankan secara lokal
 
@@ -29,7 +29,15 @@ Buka [halaman utama](http://127.0.0.1:8000/), pilih **Login**, lalu **Continue w
 | `AUTH_DATABASE` | `backend/data/auth.sqlite3` | Lokasi SQLite untuk autentikasi dan data akademik. Gunakan path absolut saat mengganti lokasi. |
 | `ADMIN_SSO_USERNAME` | Kosong | Username SSO UI yang menjadi admin di server ini. Isi di `.env` saat menyiapkan server dengan database baru. |
 
-Untuk deployment, gunakan origin HTTPS yang diizinkan oleh SSO UI dan penyimpanan persisten untuk SQLite. Jika SSO UI menolak callback lokal, gunakan origin yang telah diizinkan untuk callback `/auth/callback`. Simpan `.env`, database lokal, dan kode aktivasi di luar Git.
+Simpan `.env`, database lokal, dan kode aktivasi di luar Git.
+
+## Deploy dengan Firebase, Render, dan Neon
+
+1. Di Render, pilih branch deploy yang berisi `render.yaml`. Konfigurasi itu membuat satu web service Python dengan plan Free di Singapura. Isi `DATABASE_URL` dengan koneksi pooled Neon dan `ADMIN_SSO_USERNAME` dengan username SSO admin di pengaturan Render.
+2. Verifikasi `/health` pada URL HTTPS Render. URL Render dipakai sebagai origin API dan tujuan callback SSO. Gunakan `https://pachill.web.app` sebagai `WEB_ORIGIN`.
+3. Dari root repositori, buat berkas Firebase dengan `python deploy/build_firebase.py --api-origin https://nama-layanan.onrender.com`. Gunakan URL layanan Render yang sebenarnya. Jalankan `firebase deploy --only hosting --project pachill --config deploy/firebase.json` setelah backend siap dan login SSO berhasil diuji.
+
+Di hosting terpisah ini, browser menampilkan halaman Firebase dan memakai API Render melalui HTTPS. Neon PostgreSQL menyimpan sesi, data akademik, dan isi berkas. Pemindahan data SQLite lokal ke database baru merupakan langkah terpisah. Pada Render Free, permintaan pertama setelah layanan tidur dapat memerlukan waktu lebih lama.
 
 ## SSO dan hak akses
 
@@ -120,7 +128,7 @@ CSV juga menerima pemisah titik koma; Excel lama `.xls` tidak didukung. NPM dupl
 - Katalog adalah snapshot rujukan, bukan daftar kelas aktif atau kurikulum resmi yang sudah diverifikasi. Admin perlu memeriksa kode pada `notes` dalam JSON sebelum penggunaan resmi. Nama/SKS versi program mengikuti sumber; restart tidak menimpa koreksi admin.
 - Kuis dikerjakan di luar aplikasi. Pembuatan kuis, pengisian nilai, dan publikasi tersedia melalui API. Pengerjaan kuis online dan sinkronisasi SCELE belum tersedia.
 - Halaman materi dan arsip kuis masih berupa tampilan awal; unggah/unduh dan halaman input/tampilan nilai belum terintegrasi di frontend. Fitur nilai dapat dicoba melalui Swagger UI. Folder `frontend/` percobaan lama tidak digunakan; frontend aktif berada di root repositori.
-- Migrasi PostgreSQL, deployment, dan perhitungan nilai akhir tidak termasuk implementasi saat ini.
+- Pemindahan data SQLite yang sudah ada ke PostgreSQL dan perhitungan nilai akhir tidak termasuk implementasi saat ini.
 
 ## Verifikasi lokal
 

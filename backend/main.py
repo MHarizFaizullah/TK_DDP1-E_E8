@@ -1,10 +1,12 @@
 from contextlib import asynccontextmanager
 import secrets
+import re
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -46,9 +48,14 @@ class AsdosAssignment(BaseModel):
     course_ids: list[str] = Field(min_length=1, max_length=50)
 
 
+class WebLoginExchange(BaseModel):
+    code: str = Field(pattern=r'^[a-zA-Z0-9_-]{43}$')
+    verifier: str = Field(pattern=r'^[a-zA-Z0-9_-]{43}$')
+
+
 def create_app(config=None):
     config = config or load_config()
-    store = Store(config.database, config.admin_sso_username)
+    store = Store(config.database, config.admin_sso_username, config.database_url)
     academic = AcademicStore(store)
     # Publish specific frontend files, never the repository directory itself.
     pages = {name: config.frontend / name for name in (
@@ -80,11 +87,17 @@ def create_app(config=None):
 
     @app.middleware("http")
     async def session_guard(request, call_next):
-        session = store.session(request.cookies.get(config.cookie_name))
+        path = request.url.path
+        token = request.cookies.get(config.cookie_name)
+        if config.web_origin and path.startswith('/api/'):
+            scheme, _, value = request.headers.get('Authorization', '').partition(' ')
+            token = value if scheme.lower() == 'bearer' else None
+        request.state.token = token
+        session = store.session(token)
         request.state.session = session
         request.state.user = store.profile(session["username"]) if session and session["username"] else None
-        path = request.url.path
         public = request.method in {"GET", "HEAD"} and path in public_pages | {"/health", "/auth/login", "/auth/callback"}
+        public = public or bool(config.web_origin and request.method == 'POST' and path == '/api/auth/exchange')
         if not public and not request.state.user:
             if path.startswith("/api/") or request.method not in {"GET", "HEAD"}:
                 response = JSONResponse({"detail": "Login SSO diperlukan."}, 401)
@@ -94,7 +107,7 @@ def create_app(config=None):
             supplied = request.headers.get("X-CSRF-Token", "")
             origin = request.headers.get("Origin")
             if (len(supplied) > 200 or not secrets.compare_digest(digest(supplied), digest(session["csrf"]))
-                    or (origin is not None and origin != config.origin)):
+                    or (origin is not None and origin != (config.web_origin or config.origin))):
                 response = JSONResponse({"detail": "Token CSRF atau origin tidak valid."}, 403)
             else:
                 response = await call_next(request)
@@ -108,18 +121,25 @@ def create_app(config=None):
         return response
 
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=[urlsplit(config.origin).hostname])
+    if config.web_origin:
+        app.add_middleware(CORSMiddleware, allow_origins=[config.web_origin],
+                           allow_methods=['GET', 'HEAD', 'POST', 'PUT', 'DELETE'],
+                           allow_headers=['Authorization', 'Content-Type', 'X-CSRF-Token'],
+                           expose_headers=['Content-Disposition'])
 
     @app.get("/health")
     def health_check():
         return {"status": "ok"}
 
     @app.get("/auth/login")
-    def login(request: Request, next: str = "/student-dashboard.html"):
+    def login(request: Request, next: str = "/student-dashboard.html", challenge: str = ''):
         target = safe_next(next)
-        if request.state.user:
+        if config.web_origin and not re.fullmatch(r'[0-9a-f]{64}', challenge):
+            return RedirectResponse(config.web_origin + '/login.html?' + urlencode({'next': target}), 303)
+        if request.state.user and not config.web_origin:
             return RedirectResponse(target, 303)
         store.delete_session(request.cookies.get(config.cookie_name))
-        token, service = store.new_pending(config.origin, target)
+        token, service = store.new_pending(config.origin, target, challenge if config.web_origin else None)
         response = RedirectResponse(config.cas_url + "login?" + urlencode({"service": service}), 303)
         set_cookie(response, token, 600)
         return response
@@ -135,10 +155,27 @@ def create_app(config=None):
             raise HTTPException(401, "Tiket SSO ditolak. Mulai login ulang di /auth/login.")
         except SSOUnavailable:
             raise HTTPException(502, "SSO UI tidak dapat diverifikasi. Coba /auth/login lagi nanti.")
+        if config.web_origin:
+            if not pending['challenge']:
+                raise HTTPException(400, 'Mulai ulang login dari halaman PaChill.')
+            code = store.create_web_code(identity, pending['challenge'], pending['next_path'])
+            response = RedirectResponse(config.web_origin + '/login.html#' + urlencode({'sso_code': code}), 303)
+            response.delete_cookie(config.cookie_name, path='/', secure=True, httponly=True, samesite='lax')
+            return response
         token = store.login(identity, config.session_seconds)
         response = RedirectResponse(safe_next(pending["next_path"]), 303)
         set_cookie(response, token, config.session_seconds)
         return response
+
+    @app.post('/api/auth/exchange')
+    def exchange(payload: WebLoginExchange, request: Request):
+        if not config.web_origin or request.headers.get('Origin') != config.web_origin:
+            raise HTTPException(403, 'Origin login tidak valid.')
+        result = store.exchange_web_code(payload.code, payload.verifier, config.session_seconds)
+        if not result:
+            raise HTTPException(401, 'Sesi login tidak valid atau kedaluwarsa.')
+        token, next_path = result
+        return {'token': token, 'next': safe_next(next_path)}
 
     @app.get("/api/auth/me")
     def me(request: Request, user=Depends(current_user)):
@@ -150,8 +187,8 @@ def create_app(config=None):
 
     @app.post("/api/auth/logout")
     def logout(request: Request, user=Depends(current_user)):
-        store.delete_session(request.cookies.get(config.cookie_name))
-        response = JSONResponse({"logout_url": config.cas_url + "logout?" + urlencode({"url": config.origin + "/"})})
+        store.delete_session(request.state.token)
+        response = JSONResponse({"logout_url": config.cas_url + "logout?" + urlencode({"url": (config.web_origin or config.origin) + "/"})})
         response.delete_cookie(config.cookie_name, path="/", secure=config.secure_cookie, httponly=True, samesite="lax")
         return response
 

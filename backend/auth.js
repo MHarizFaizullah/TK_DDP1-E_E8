@@ -1,5 +1,6 @@
 let csrfToken = "";
 const $ = (id) => document.getElementById(id);
+const apiRequest = window.PaChillWeb ? window.PaChillWeb.apiRequest : window.fetch.bind(window);
 const explain = {
   admin_config: "Admin aplikasi ditetapkan melalui konfigurasi server (ADMIN_SSO_USERNAME).",
   special_code: "Admin aplikasi diaktifkan dengan kode khusus setelah login SSO.",
@@ -11,7 +12,7 @@ async function api(path, method = "GET", body) {
   const headers = {};
   if (method !== "GET") headers["X-CSRF-Token"] = csrfToken;
   if (body) headers["Content-Type"] = "application/json";
-  const response = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined, credentials: "same-origin" });
+  const response = await apiRequest(path, { method, headers, body: body ? JSON.stringify(body) : undefined, credentials: "same-origin" });
   if (response.status === 401) { location.assign("/login.html?next=%2Faccount.html"); throw new Error("Silakan login SSO lagi."); }
   const data = await response.json();
   if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Data belum valid. Periksa isianmu.");
@@ -78,6 +79,7 @@ $("revoke").addEventListener("click", () => action(async () => {
 }));
 $("logout").addEventListener("click", () => action(async () => {
   const result = await api("/api/auth/logout", "POST");
+  window.PaChillWeb?.clear();
   location.assign(result.logout_url);
 }));
 load().catch(error => { $("message").textContent = error.message; });
